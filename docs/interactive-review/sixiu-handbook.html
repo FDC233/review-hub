@@ -217,6 +217,8 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .sc-hint { font-size: 11.5px; color: var(--muted); line-height: 1.55; }
 .sc-actions { display: flex; gap: 7px; margin-top: 9px; }
 .sc-actions .btn { flex: 1; padding: 5px 8px; font-size: 12px; border-radius: 8px; }
+.read-state { display: flex; align-items: center; gap: 6px; margin-top: 9px; padding-top: 8px; border-top: 1px dashed var(--border); font-size: 11.5px; color: var(--muted); line-height: 1.5; }
+.read-state .rs-dot { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--good); box-shadow: 0 0 0 3px color-mix(in srgb, var(--good) 18%, transparent); }
 .toc-title { font-size: 11px; font-weight: 800; letter-spacing: .14em; color: var(--muted); padding: 0 10px 7px; display: flex; justify-content: space-between; align-items: center; }
 .toc { display: flex; flex-direction: column; }
 .toc a { display: block; text-decoration: none; color: var(--text-soft); border-radius: 8px; padding: 5px 9px 5px 11px; font-size: 12.6px; line-height: 1.5; border-left: 3px solid transparent; transition: background .12s, color .12s; }
@@ -606,6 +608,7 @@ body.paused .exam-main { filter: blur(7px); pointer-events: none; user-select: n
     <div class="progress-track"><i id="scBar"></i></div>
     <div class="sc-hint">完成例题后点击「标记为已掌握」，进度会自动保存在本机。</div>
     <div class="sc-actions"><button type="button" class="btn filter" id="filterPendingBtn" aria-pressed="false">只看待复习</button><a class="btn filter" href="sixiu-practice.html">去刷题 →</a></div>
+    <div class="read-state" aria-live="polite"><span class="rs-dot" aria-hidden="true"></span><span id="readStateText">阅读进度自动保存</span></div>
   </div>
   <div class="toc-title"><span>目录</span><span>CONTENTS</span></div>
   <nav class="toc" id="toc" aria-label="讲义目录"></nav>
@@ -633,17 +636,38 @@ body.paused .exam-main { filter: blur(7px); pointer-events: none; user-select: n
     catch (e) { return {}; }
   }
   function saveState() {
-    try { localStorage.setItem(LS_KEY, JSON.stringify({ mastered: state.mastered, lastSection: state.lastSection })); }
-    catch (e) { /* 本地存储不可用时仍可正常阅读 */ }
+    try {
+      localStorage.setItem(LS_KEY, JSON.stringify({
+        mastered: state.mastered,
+        lastSection: state.lastSection,
+        lastSectionTitle: state.lastSectionTitle || '',
+        lastOffset: state.lastOffset,
+        lastRatio: state.lastRatio,
+        lastViewportW: state.lastViewportW,
+        lastY: state.lastY,
+        lastReadPct: state.lastReadPct,
+        savedAt: state.savedAt
+      }));
+    } catch (e) { /* 本地存储不可用时仍可正常阅读 */ }
   }
 
   var saved = loadState();
   var state = {
     mastered: (saved.mastered && typeof saved.mastered === 'object') ? saved.mastered : {},
     lastSection: saved.lastSection || null,
+    lastSectionTitle: saved.lastSectionTitle || '',
+    lastOffset: (typeof saved.lastOffset === 'number') ? saved.lastOffset : null,
+    lastRatio: (typeof saved.lastRatio === 'number') ? saved.lastRatio : null,
+    lastViewportW: (typeof saved.lastViewportW === 'number') ? saved.lastViewportW : null,
+    lastY: (typeof saved.lastY === 'number') ? saved.lastY : null,
+    lastReadPct: (typeof saved.lastReadPct === 'number') ? saved.lastReadPct : null,
+    savedAt: saved.savedAt || null,
     filterPending: false
   };
   var canSavePosition = false;
+  var saveTimer = null;
+  var resumeEl = null;
+  var autoRestored = false;
   var allOpen = false;
   var toastTimer = null;
 
@@ -783,6 +807,7 @@ body.paused .exam-main { filter: blur(7px); pointer-events: none; user-select: n
     buildSearchIndex();
     setupScrollSpy();
     setupResume();
+    restoreReadingPosition();
   }
 
   /* ---------------- 进度与掌握 ---------------- */
@@ -822,12 +847,12 @@ body.paused .exam-main { filter: blur(7px); pointer-events: none; user-select: n
     updateProgress();
   }
 
-  function toast(msg) {
+  function toast(msg, ms) {
     if (!toastEl) return;
     toastEl.textContent = msg;
     toastEl.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, 2000);
+    toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, ms || 2000);
   }
 
   /* ---------------- 例题交互 ---------------- */
@@ -1020,16 +1045,56 @@ body.paused .exam-main { filter: blur(7px); pointer-events: none; user-select: n
   if (menuBtn) menuBtn.addEventListener('click', function () { document.body.classList.toggle('sidebar-open'); });
   if (overlay) overlay.addEventListener('click', function () { document.body.classList.remove('sidebar-open'); });
 
-  /* ---------------- 滚动监听 / 进度 ---------------- */
+  /* ---------------- 滚动监听 / 阅读进度保存 ---------------- */
   var sectionEls = [];
   var activeId = null;
   var rafPending = false;
+  var latestReadPct = 0;
+
+  function sectionTitleOf(s) {
+    if (!s) return '';
+    var t = $('.section-title', s);
+    return t ? t.textContent.replace(/\s+/g, ' ').trim() : '';
+  }
+  function sectionScrollInfo(s) {
+    var sm = parseFloat(window.getComputedStyle(s).scrollMarginTop) || 82;
+    var topAbs = s.getBoundingClientRect().top + window.scrollY - sm;
+    var h = Math.max(1, s.offsetHeight || 1);
+    var off = Math.max(0, Math.min(h, window.scrollY - topAbs));
+    return { topAbs: topAbs, height: h, offset: off, ratio: off / h };
+  }
+  function savePositionNow() {
+    if (saveTimer) { clearTimeout(saveTimer); saveTimer = null; }
+    if (!canSavePosition || !activeId) return;
+    var s = document.getElementById(activeId);
+    if (!s) return;
+    var info = sectionScrollInfo(s);
+    state.lastSection = activeId;
+    state.lastSectionTitle = sectionTitleOf(s);
+    state.lastOffset = Math.round(info.offset);
+    state.lastRatio = Math.round(info.ratio * 10000) / 10000;
+    state.lastViewportW = window.innerWidth;
+    state.lastY = Math.round(window.scrollY);
+    state.lastReadPct = Math.round(latestReadPct * 10) / 10;
+    state.savedAt = Date.now();
+    saveState();
+  }
+  function scheduleSavePosition() {
+    if (!canSavePosition || !activeId) return;
+    if (saveTimer) clearTimeout(saveTimer);
+    saveTimer = setTimeout(savePositionNow, 280);
+  }
+  function flushPosition() { if (canSavePosition && activeId) savePositionNow(); }
+
   function updateOnScroll() {
     rafPending = false;
     var doc = document.documentElement;
     var max = doc.scrollHeight - window.innerHeight;
     var pct = max > 0 ? Math.min(100, Math.max(0, window.scrollY / max * 100)) : 0;
+    latestReadPct = pct;
     if (readingFill) readingFill.style.width = pct + '%';
+    var st = $('#readStateText');
+    if (st) st.textContent = '阅读进度 ' + Math.round(pct) + '% · 已自动保存';
 
     var offset = 64 + 26;
     var active = null;
@@ -1048,11 +1113,8 @@ body.paused .exam-main { filter: blur(7px); pointer-events: none; user-select: n
         if (rect.top < srect.top + 50) sidebar.scrollTop -= (srect.top + 50 - rect.top);
         else if (rect.bottom > srect.bottom - 14) sidebar.scrollTop += (rect.bottom - (srect.bottom - 14));
       }
-      if (canSavePosition) {
-        state.lastSection = activeId;
-        saveState();
-      }
     }
+    if (canSavePosition) scheduleSavePosition();
   }
   function onScroll() {
     if (rafPending) return;
@@ -1064,31 +1126,98 @@ body.paused .exam-main { filter: blur(7px); pointer-events: none; user-select: n
     activeId = null;
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onScroll, { passive: true });
+    window.addEventListener('pagehide', flushPosition);
+    window.addEventListener('beforeunload', flushPosition);
+    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') flushPosition(); });
     updateOnScroll();
-    setTimeout(function () { canSavePosition = true; }, 1500);
   }
 
-  /* ---------------- 继续阅读 ---------------- */
+  /* ---------------- 自动回到上次阅读位置 ---------------- */
   function setupResume() {
     if (!resumePill) return;
-    var id = saved.lastSection;
+    var id = state.lastSection;
     if (!id) return;
     var el = document.getElementById(id);
     if (!el) return;
-    var title = '';
-    if (el.classList.contains('section')) { var t = $('.section-title', el); title = t ? t.textContent.trim() : ''; }
-    else { title = el.textContent.trim().slice(0, 24); }
-    resumePill.textContent = '↩ 继续上次阅读：' + title;
-    resumePill.classList.add('show');
+    resumeEl = el;
+    var title = state.lastSectionTitle || sectionTitleOf(el) || '上次阅读';
+    resumePill.textContent = '↩ 回到上次阅读：' + title;
     resumePill.addEventListener('click', function () {
       resumePill.classList.remove('show');
+      var target = el;
+      var sm = parseFloat(window.getComputedStyle(target).scrollMarginTop) || 82;
+      var top = Math.max(0, target.getBoundingClientRect().top + window.scrollY - sm);
+      try { window.scrollTo({ top: top, left: 0, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, top); }
       canSavePosition = true;
-      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      setTimeout(updateOnScroll, 450);
     });
-    /* 用户一开始自己滚动，就把提示收起，避免遮挡 */
     var hideOnInteract = function () { resumePill.classList.remove('show'); };
     window.addEventListener('wheel', hideOnInteract, { passive: true, once: true });
     window.addEventListener('touchmove', hideOnInteract, { passive: true, once: true });
+  }
+
+  function restoreReadingPosition() {
+    try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; } catch (e) {}
+    /* 如果带锚点进入（例如外部链接定位到某节/某题），优先尊重锚点 */
+    var hashId = '';
+    try { hashId = decodeURIComponent((location.hash || '').slice(1)); } catch (e) { hashId = (location.hash || '').slice(1); }
+    var hashEl = hashId ? document.getElementById(hashId) : null;
+    if (hashEl) {
+      var hsm = parseFloat(window.getComputedStyle(hashEl).scrollMarginTop) || 82;
+      var hy = Math.max(0, hashEl.getBoundingClientRect().top + window.scrollY - hsm);
+      try { window.scrollTo({ top: hy, left: 0, behavior: 'instant' }); } catch (e) { window.scrollTo(0, hy); }
+      canSavePosition = true;
+      updateOnScroll();
+      savePositionNow();
+      return;
+    }
+    var id = state.lastSection;
+    var el = id ? document.getElementById(id) : null;
+    if (!el) {
+      canSavePosition = true;
+      updateOnScroll();
+      savePositionNow();
+      return;
+    }
+    try {
+      var info = sectionScrollInfo(el);
+      var sameWidth = state.lastViewportW != null && Math.abs(state.lastViewportW - window.innerWidth) <= 2;
+      var off;
+      if (sameWidth && state.lastOffset != null) off = state.lastOffset;
+      else if (state.lastRatio != null) off = state.lastRatio * info.height;
+      else if (state.lastOffset != null) off = Math.min(state.lastOffset, info.height);
+      else { off = 0; if (state.lastY != null) { /* 旧版只保存了节，回到节首 */ } }
+      off = Math.max(0, Math.min(off, Math.max(0, info.height - 80)));
+      var maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+      var targetY = Math.min(maxScroll, Math.max(0, info.topAbs + off));
+      try { window.scrollTo({ top: targetY, left: 0, behavior: 'instant' }); } catch (e) { window.scrollTo(0, targetY); }
+      activeId = null;
+      canSavePosition = true;
+      updateOnScroll();
+      savePositionNow();
+      autoRestored = true;
+      if (resumePill) resumePill.classList.remove('show');
+      toast('已回到上次阅读的位置：' + (state.lastSectionTitle || sectionTitleOf(el) || '上次读到的位置'), 3200);
+      /* 字体/布局稳定后再校准一次；用户一旦主动操作就立即停止校准 */
+      var lockY = targetY;
+      var restoredSection = el;
+      var cancelLock = function () { autoRestored = false; };
+      window.addEventListener('wheel', cancelLock, { passive: true, once: true });
+      window.addEventListener('touchstart', cancelLock, { passive: true, once: true });
+      window.addEventListener('mousedown', cancelLock, { passive: true, once: true });
+      window.addEventListener('keydown', cancelLock, { once: true });
+      setTimeout(function () {
+        if (!autoRestored) return;
+        var max2 = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+        try { window.scrollTo({ top: Math.min(max2, Math.max(0, lockY)), left: 0, behavior: 'instant' }); } catch (e) {}
+        updateOnScroll();
+        autoRestored = false;
+      }, 260);
+    } catch (e) {
+      canSavePosition = true;
+      updateOnScroll();
+      if (resumePill && resumeEl) resumePill.classList.add('show');
+    }
   }
 
   render();

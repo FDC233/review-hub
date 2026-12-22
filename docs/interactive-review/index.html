@@ -215,6 +215,8 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .sc-hint { font-size: 11.5px; color: var(--muted); line-height: 1.55; }
 .sc-actions { display: flex; gap: 7px; margin-top: 9px; }
 .sc-actions .btn { flex: 1; padding: 5px 8px; font-size: 12px; border-radius: 8px; }
+.read-state { display: flex; align-items: center; gap: 6px; margin-top: 9px; padding-top: 8px; border-top: 1px dashed var(--border); font-size: 11.5px; color: var(--muted); line-height: 1.5; }
+.read-state .rs-dot { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--good); box-shadow: 0 0 0 3px color-mix(in srgb, var(--good) 18%, transparent); }
 .toc-title { font-size: 11px; font-weight: 800; letter-spacing: .14em; color: var(--muted); padding: 0 10px 7px; display: flex; justify-content: space-between; align-items: center; }
 .toc { display: flex; flex-direction: column; }
 .toc a { display: block; text-decoration: none; color: var(--text-soft); border-radius: 8px; padding: 5px 9px 5px 11px; font-size: 12.6px; line-height: 1.5; border-left: 3px solid transparent; transition: background .12s, color .12s; }
@@ -804,6 +806,11 @@ html[data-theme="dark"] body.hub .hub-logo .hub-logo-sub { color: #7d90aa; }
       if (review && review.mastered) {
         var done = Object.keys(review.mastered).filter(function (k) { return review.mastered[k]; }).length;
         if (done > 0) parts.push('已掌握 ' + done + ' / ' + totals[sub] + ' 道例题');
+      }
+      if (review && review.lastSectionTitle) {
+        var readPart = '上次读到「' + String(review.lastSectionTitle).slice(0, 18) + (String(review.lastSectionTitle).length > 18 ? '…' : '') + '」';
+        if (typeof review.lastReadPct === 'number') readPart += ' · ' + Math.round(review.lastReadPct) + '%';
+        parts.push(readPart);
       }
       var exam = JSON.parse(localStorage.getItem('dsh-exam-' + sub + '-v1') || 'null');
       if (exam && exam.submitted && exam.lastResult && typeof exam.lastResult.total === 'number') {
