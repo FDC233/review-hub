@@ -563,6 +563,24 @@ body.paused .exam-main { filter: blur(7px); pointer-events: none; user-select: n
   .exam-top .brand-mark { width: 28px; height: 28px; border-radius: 8px; font-size: 13px; }
 }
 
+.sheetBtn{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:45;min-height:44px;box-shadow:var(--shadow-md);color:var(--accent-strong);border-color:var(--accent)}
+.submitted .sheetBtn,.paused .sheetBtn{display:none}
+#questionSheet{width:min(94vw,480px);max-height:80dvh;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:20px;box-shadow:var(--shadow-lg);overscroll-behavior:contain}
+#questionSheet::backdrop{background:#09172988}
+#questionSheet header{display:flex;align-items:center;justify-content:space-between;position:sticky;top:-16px;background:var(--surface);padding:8px 0}
+#questionSheet p{font-size:13px;color:var(--text-soft)}
+#questionSheet h3{margin:14px 0 7px;font-size:15px}
+#questionSheet div{display:grid;grid-template-columns:repeat(auto-fit,minmax(45px,1fr));gap:6px}
+#questionSheet .btn{min-height:44px;padding:4px 8px}
+.toast{max-width:92vw;white-space:normal;border-radius:14px;overflow-wrap:anywhere}
+.notes,.ex-question,.solution-inner p,.q-stem,.option,.exp-box{font-size:16px;line-height:1.85}
+.content-inner{max-width:840px}.sidebar{overscroll-behavior:contain}.toc a.toc-section{font-size:13px;padding-block:8px}
+.ex-master,.ex-toggle,.sa-btn,.ss-btn,.topbar .btn{min-height:40px}.ss-btn{width:39px}
+.cover-meta{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}.meta-tile,.result-info,.fill-input{min-width:0}.fill-input,.work-input{font-size:16px;max-width:100%}
+.opt-body{overflow-x:auto}.katex-display>.katex{min-width:max-content}
+@media(max-width:780px){.cover-meta{grid-template-columns:repeat(2,minmax(0,1fr))}.search-results{position:fixed;top:60px;left:8px;right:8px;max-height:55dvh}.search-box input{font-size:16px}.handbook .top-spacer{display:none}.topbar .menu-btn{height:44px}.q-card{scroll-margin-bottom:80px}.toc a{min-height:40px}.cover-card{padding:20px 16px}.handbook .top-actions .primary{font-size:0}.handbook .top-actions .primary:after{content:'考卷';font-size:13px}.ss-btn{width:38px;min-height:38px}.handbook .search-box{height:42px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important}}
+@media print{.sheetBtn,#questionSheet{display:none!important}}
 /* 打印 */
 @media print {
   .topbar, .reading-bar, .sidebar, .overlay, .resume-pill, .toast, .exam-head, .pause-mask, .modal-mask, .ex-actions, .r-actions, .selfscore, .score-float, .search-wrap, .exam-tip { display: none !important; }
@@ -886,6 +904,40 @@ body.paused .exam-main { filter: blur(7px); pointer-events: none; user-select: n
     });
     return n;
   }
+  const sheet = document.createElement('dialog');
+  sheet.id = 'questionSheet';
+  sheet.setAttribute('aria-label','答题卡');
+  const jump = document.createElement('button');
+  jump.className = 'btn sheetBtn';
+  jump.textContent = '答题卡';
+  $('#examView').append(jump);
+  document.body.append(sheet);
+  jump.onclick = () => {
+    if (state.paused || state.submitted) return;
+    sheet.innerHTML = '<header><b>答题卡</b><button class="btn">关闭</button></header><p>带 ✓ 的题目已填写，点击题号跳转。</p>';
+    $('button',sheet).onclick = () => sheet.close();
+    DATA.sections.forEach(sec => {
+      const title = document.createElement('h3');
+      title.textContent = sec.shortTitle;
+      const grid = document.createElement('div');
+      sheet.append(title,grid);
+      sec.questions.forEach(q => {
+        const done = state.choice[q.id] || state.multi[q.id]?.length || state.fill[q.id]?.trim() || state.work[q.id]?.trim();
+        const button = document.createElement('button');
+        button.textContent = q.num + (done ? ' ✓' : '');
+        button.className = 'btn' + (done ? ' active' : '');
+        button.onclick = () => {
+          sheet.close();
+          const target = document.getElementById('q-'+q.id);
+          target.tabIndex = -1;
+          target.focus({preventScroll:true});
+          target.scrollIntoView({block:'start',behavior:'instant'});
+        };
+        grid.append(button);
+      });
+    });
+    sheet.showModal();
+  };
   function updateAnsweredCount() {
     var n = countAnswered();
     var el = $('#answeredCount'); if (el) el.textContent = n;
@@ -962,6 +1014,7 @@ body.paused .exam-main { filter: blur(7px); pointer-events: none; user-select: n
 
   /* ---------------- 交卷与成绩单 ---------------- */
   function doSubmit(auto) {
+    if (sheet.open) sheet.close();
     if (state.submitted || !state.started) return;
     var rem = auto ? 0 : (state.paused ? state.remaining : currentRemaining());
     state.remaining = Math.max(0, Math.min(TOTAL_SEC, rem));

@@ -561,6 +561,24 @@ body.paused .exam-main { filter: blur(7px); pointer-events: none; user-select: n
   .exam-top .brand-mark { width: 28px; height: 28px; border-radius: 8px; font-size: 13px; }
 }
 
+.sheetBtn{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:45;min-height:44px;box-shadow:var(--shadow-md);color:var(--accent-strong);border-color:var(--accent)}
+.submitted .sheetBtn,.paused .sheetBtn{display:none}
+#questionSheet{width:min(94vw,480px);max-height:80dvh;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:20px;box-shadow:var(--shadow-lg);overscroll-behavior:contain}
+#questionSheet::backdrop{background:#09172988}
+#questionSheet header{display:flex;align-items:center;justify-content:space-between;position:sticky;top:-16px;background:var(--surface);padding:8px 0}
+#questionSheet p{font-size:13px;color:var(--text-soft)}
+#questionSheet h3{margin:14px 0 7px;font-size:15px}
+#questionSheet div{display:grid;grid-template-columns:repeat(auto-fit,minmax(45px,1fr));gap:6px}
+#questionSheet .btn{min-height:44px;padding:4px 8px}
+.toast{max-width:92vw;white-space:normal;border-radius:14px;overflow-wrap:anywhere}
+.notes,.ex-question,.solution-inner p,.q-stem,.option,.exp-box{font-size:16px;line-height:1.85}
+.content-inner{max-width:840px}.sidebar{overscroll-behavior:contain}.toc a.toc-section{font-size:13px;padding-block:8px}
+.ex-master,.ex-toggle,.sa-btn,.ss-btn,.topbar .btn{min-height:40px}.ss-btn{width:39px}
+.cover-meta{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}.meta-tile,.result-info,.fill-input{min-width:0}.fill-input,.work-input{font-size:16px;max-width:100%}
+.opt-body{overflow-x:auto}.katex-display>.katex{min-width:max-content}
+@media(max-width:780px){.cover-meta{grid-template-columns:repeat(2,minmax(0,1fr))}.search-results{position:fixed;top:60px;left:8px;right:8px;max-height:55dvh}.search-box input{font-size:16px}.handbook .top-spacer{display:none}.topbar .menu-btn{height:44px}.q-card{scroll-margin-bottom:80px}.toc a{min-height:40px}.cover-card{padding:20px 16px}.handbook .top-actions .primary{font-size:0}.handbook .top-actions .primary:after{content:'考卷';font-size:13px}.ss-btn{width:38px;min-height:38px}.handbook .search-box{height:42px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important}}
+@media print{.sheetBtn,#questionSheet{display:none!important}}
 /* 打印 */
 @media print {
   .topbar, .reading-bar, .sidebar, .overlay, .resume-pill, .toast, .exam-head, .pause-mask, .modal-mask, .ex-actions, .r-actions, .selfscore, .score-float, .search-wrap, .exam-tip { display: none !important; }
@@ -592,8 +610,15 @@ html[data-theme="dark"] body.hub {
     #0a1220;
   color: #e7eef8;
 }
-.hub-wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px 46px; }
-.hub-nav { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 22px 0 8px; }
+.hub-wrap { max-width: 1180px; margin: 0 auto; padding: 0 24px 46px; }
+.hub-nav {
+  position: sticky; top: 0; z-index: 100;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  margin: 0 -24px; padding: 12px 24px;
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 78%, transparent);
+  -webkit-backdrop-filter: saturate(1.3) blur(16px); backdrop-filter: saturate(1.3) blur(16px);
+}
 .hub-logo { display: inline-flex; align-items: center; gap: 10px; font-weight: 800; font-size: 16.5px; letter-spacing: .01em; }
 .hub-logo .hub-logo-sub { font-weight: 500; font-size: 12px; color: #7b8ca3; letter-spacing: .06em; margin-left: 2px; }
 .hub-nav-right { display: flex; align-items: center; gap: 8px; }
@@ -602,24 +627,36 @@ body.hub .icon-btn { width: auto; height: 36px; padding: 0 12px; gap: 5px; font-
 body.hub .icon-btn:hover { background: #fff; color: #17263c; border-color: #c8d5e5; }
 html[data-theme="dark"] body.hub .icon-btn { border-color: #263753; background: rgba(18, 29, 49, .75); color: #c2cee0; }
 html[data-theme="dark"] body.hub .icon-btn:hover { background: #17243b; color: #fff; }
-.hub-hero { text-align: center; padding: 36px 0 26px; }
+.hub-hero { text-align: center; padding: 42px 0 22px; }
 .hub-hero .eyebrow { font-size: 11.5px; font-weight: 800; letter-spacing: .18em; color: #2563eb; margin-bottom: 11px; }
 html[data-theme="dark"] body.hub .hub-hero .eyebrow { color: #93c5fd; }
 .hub-hero h1 { font-size: clamp(31px, 5vw, 50px); line-height: 1.2; letter-spacing: .01em; margin: 0 0 14px; font-weight: 800; }
 .hub-hero h1 .grad { background: linear-gradient(92deg, #2563eb 0%, #0d9488 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
 html[data-theme="dark"] body.hub .hub-hero h1 .grad { background: linear-gradient(92deg, #93c5fd 0%, #5eead4 100%); -webkit-background-clip: text; background-clip: text; }
-.hub-hero p { max-width: 640px; margin: 0 auto; color: #52637a; font-size: 15px; line-height: 1.9; }
+.hub-hero p { max-width: 700px; margin: 0 auto; color: #52637a; font-size: 15px; line-height: 1.8; }
 html[data-theme="dark"] body.hub .hub-hero p { color: #a9b9ce; }
-.hub-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; margin-top: 22px; }
+.hub-shortcuts {
+  display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap;
+  margin: 0 auto 22px; padding: 8px 10px; width: fit-content; max-width: 100%;
+  background: color-mix(in srgb, var(--surface) 74%, transparent); border: 1px solid var(--border);
+  border-radius: 999px; box-shadow: var(--shadow-sm);
+}
+.shortcut-label { color: var(--muted); font-size: 11.5px; font-weight: 700; padding: 0 5px; }
+.shortcut { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px; border-radius: 999px; text-decoration: none; color: var(--text-soft); font-size: 12.5px; font-weight: 700; transition: background .16s ease, color .16s ease, transform .16s ease; }
+.shortcut:hover { background: var(--surface-2); color: var(--text); transform: translateY(-1px); }
+.shortcut span { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 7px; background: var(--surface-3); font-size: 11px; }
+.math-short span { color: #2563eb; } .chem-short span { color: #0d9488; } .history-short span { color: #b91c1c; } .sixiu-short span { color: #7c3aed; }
+html[data-theme="dark"] body.hub .shortcut { color: var(--text-soft); }
+.hub-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-top: 0; scroll-margin-top: 82px; }
 .subject-card {
-  position: relative; overflow: hidden; display: flex; flex-direction: column; min-height: 420px;
-  padding: 28px 28px 23px; border-radius: 24px;
+  position: relative; overflow: hidden; display: flex; flex-direction: column; min-height: 0;
+  padding: 24px 25px 21px; border-radius: 22px; scroll-margin-top: 82px;
   background: rgba(255, 255, 255, .86); border: 1px solid rgba(255, 255, 255, .95);
   box-shadow: 0 18px 50px rgba(30, 55, 95, .10);
   -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
   transition: transform .22s ease, box-shadow .22s ease;
 }
-.subject-card:hover { transform: translateY(-3px); box-shadow: 0 24px 60px rgba(30, 55, 95, .15); }
+.subject-card:hover { transform: translateY(-2px); box-shadow: 0 24px 60px rgba(30, 55, 95, .15); }
 .subject-card::before { content: ""; position: absolute; right: -76px; top: -76px; width: 230px; height: 230px; border-radius: 50%; background: var(--card-soft); pointer-events: none; }
 .subject-card.math { --card: #2563eb; --card-deep: #1e40af; --card-soft: #e3ecff; }
 .subject-card.chem { --card: #0d9488; --card-deep: #0f766e; --card-soft: #d9f5ef; }
@@ -635,8 +672,11 @@ html[data-theme="dark"] body.hub .subject-card.sixiu { --card: #a78bfa; --card-d
 .subject-card.chem .subject-icon { font-family: var(--font-ui); }
 .subject-card .sub-en { position: relative; font-size: 11px; letter-spacing: .15em; font-weight: 800; color: var(--card-deep); text-transform: uppercase; margin-top: 17px; }
 html[data-theme="dark"] body.hub .subject-card .sub-en { color: var(--card); }
-.subject-card h2 { position: relative; font-size: 25px; margin: 2px 0 0; font-weight: 800; letter-spacing: .01em; line-height: 1.4; }
-.subject-card .sub-desc { position: relative; color: #52637a; font-size: 13.5px; line-height: 1.85; margin: 9px 0 14px; }
+.subject-card h2 { position: relative; font-size: 24px; margin: 2px 0 0; font-weight: 800; letter-spacing: .01em; line-height: 1.35; }
+.subject-metrics { position: relative; display: flex; flex-wrap: wrap; gap: 6px; margin: 9px 0 5px; }
+.subject-metrics span { display: inline-flex; align-items: center; min-height: 25px; padding: 2px 9px; border-radius: 8px; background: var(--card-soft); color: var(--card-deep); font-size: 11px; line-height: 1.45; font-weight: 700; }
+html[data-theme="dark"] body.hub .subject-metrics span { color: var(--card); }
+.subject-card .sub-desc { position: relative; color: #52637a; font-size: 13.2px; line-height: 1.7; margin: 5px 0 12px; }
 html[data-theme="dark"] body.hub .subject-card .sub-desc { color: #a9b9ce; }
 .subject-tags { position: relative; display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
 .subject-tags span { font-size: 11.5px; padding: 3px 9px; border-radius: 999px; background: var(--card-soft); color: var(--card-deep); font-weight: 600; white-space: nowrap; }
@@ -644,10 +684,10 @@ html[data-theme="dark"] body.hub .subject-tags span { color: var(--card); }
 .subject-progress { position: relative; display: none; font-size: 11.5px; color: var(--card-deep); font-weight: 700; margin: -4px 0 12px; background: var(--card-soft); padding: 4px 10px; border-radius: 8px; align-self: flex-start; }
 html[data-theme="dark"] body.hub .subject-progress { color: var(--card); }
 .subject-actions { margin-top: auto; display: flex; flex-direction: column; gap: 9px; position: relative; }
-.action-btn { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 15px; border-radius: 14px; text-decoration: none; font-weight: 700; font-size: 14px; transition: transform .16s ease, box-shadow .16s ease, background .16s ease; border: 1.5px solid transparent; line-height: 1.45; }
+.action-btn { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 13px; min-height: 48px; border-radius: 13px; text-decoration: none; font-weight: 700; font-size: 13.5px; transition: transform .16s ease, box-shadow .16s ease, background .16s ease; border: 1.5px solid transparent; line-height: 1.4; }
 .action-btn .ab-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .action-btn .ab-icon { flex: none; width: 31px; height: 31px; border-radius: 9px; display: inline-flex; align-items: center; justify-content: center; font-size: 15px; }
-.action-btn .ab-sub { font-size: 11.5px; font-weight: 600; opacity: .78; margin-left: 2px; }
+.action-btn .ab-sub { font-size: 11px; font-weight: 600; opacity: .78; margin-left: 2px; }
 .action-btn.primary { background: linear-gradient(135deg, var(--card), var(--card-deep)); color: #fff; box-shadow: 0 8px 20px color-mix(in srgb, var(--card) 28%, transparent); }
 .action-btn.primary .ab-icon { background: rgba(255, 255, 255, .18); }
 .action-btn.primary:hover { transform: translateY(-2px); box-shadow: 0 12px 26px color-mix(in srgb, var(--card) 36%, transparent); }
@@ -662,7 +702,7 @@ html[data-theme="dark"] body.hub .action-btn.ghost .ab-icon { background: rgba(2
 html[data-theme="dark"] body.hub .action-btn.practice-link { color: var(--card); border-color: color-mix(in srgb, var(--card) 42%, transparent); }
 html[data-theme="dark"] body.hub .action-btn.practice-link .ab-icon { background: rgba(255, 255, 255, .08); }
 html[data-theme="dark"] body.hub .action-btn.practice-link:hover { background: var(--card-soft); }
-.pdf-links { position: relative; display: flex; gap: 11px; flex-wrap: wrap; margin-top: 11px; font-size: 11.5px; color: #7b8ca3; }
+.pdf-links { position: relative; display: flex; gap: 10px; flex-wrap: wrap; margin-top: 9px; font-size: 11.5px; color: #7b8ca3; }
 .pdf-links a { color: #5a6b82; text-decoration: none; border-bottom: 1px dotted #9fb0c6; }
 .pdf-links a:hover { color: var(--card-deep); border-bottom-style: solid; }
 html[data-theme="dark"] body.hub .pdf-links { color: #8fa2bc; }
@@ -683,35 +723,101 @@ html[data-theme="dark"] body.hub .hub-logo .hub-logo-sub { color: #7d90aa; }
   .hub-grid { grid-template-columns: 1fr; }
   .hub-features { grid-template-columns: 1fr; }
   .hub-wrap { padding: 0 16px 36px; }
+  .hub-nav { margin: 0 -16px; padding: 11px 16px; }
   .hub-hero { padding: 26px 0 18px; }
-  .subject-card { min-height: 0; padding: 23px 20px 19px; border-radius: 20px; }
+  .subject-card { min-height: 0; padding: 21px 20px 18px; border-radius: 19px; }
+  .hub-shortcuts { justify-content: flex-start; width: 100%; overflow-x: auto; flex-wrap: nowrap; scrollbar-width: none; }
+  .hub-shortcuts::-webkit-scrollbar { display: none; }
   .hub-badge { display: none; }
   .hub-logo .hub-logo-sub { display: none; }
 }
+@media (max-width: 520px) {
+  .hub-wrap { padding: 0 12px 28px; }
+  .hub-nav { margin: 0 -12px; padding: 10px 12px; }
+  .hub-logo { gap: 7px; font-size: 15px; }
+  .hub-logo .brand-mark { width: 30px; height: 30px; font-size: 14px; border-radius: 9px; }
+  body.hub .icon-btn { min-height: 38px; padding: 0 11px; }
+  .hub-hero { padding: 24px 2px 16px; }
+  .hub-hero .eyebrow { font-size: 10.5px; letter-spacing: .14em; margin-bottom: 8px; }
+  .hub-hero h1 { font-size: clamp(28px, 8vw, 36px); margin-bottom: 9px; }
+  .hub-hero p { font-size: 13.5px; line-height: 1.7; }
+  .hub-shortcuts { margin-bottom: 14px; gap: 5px; padding: 5px; }
+  .shortcut-label { display: none; }
+  .shortcut { min-height: 38px; padding: 0 10px; font-size: 12px; }
+  .subject-card { padding: 18px 16px 16px; }
+  .subject-icon { width: 46px; height: 46px; border-radius: 14px; font-size: 22px; }
+  .subject-card .sub-en { margin-top: 12px; font-size: 10px; }
+  .subject-card h2 { font-size: 21px; }
+  .subject-card .sub-desc { font-size: 12.8px; line-height: 1.65; }
+  .subject-tags { gap: 5px; margin-bottom: 11px; }
+  .subject-tags span { font-size: 10.5px; padding: 3px 8px; }
+  .subject-actions { gap: 7px; }
+  .action-btn { min-height: 46px; padding: 9px 10px; font-size: 13px; gap: 7px; }
+  .action-btn .ab-left { gap: 8px; }
+  .action-btn .ab-sub { display: block; font-size: 10px; margin-left: 0; margin-top: 1px; }
+  .pdf-links { font-size: 10.5px; gap: 8px; }
+  .hub-features { gap: 9px; margin-top: 17px; }
+  .feature { padding: 12px 14px; font-size: 12.2px; }
+  .hub-footer { padding-top: 20px; font-size: 11px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .subject-card, .action-btn, .shortcut { transition: none; }
+}
+.hub-hero{position:relative;isolation:isolate;overflow:hidden;text-align:left;background:linear-gradient(115deg,#112c52,#1b5388);border-radius:22px;padding:32px 34% 32px 32px;margin:20px auto;color:white}
+.hub-hero svg{position:absolute;bottom:0;right:0;width:34%;z-index:-1}
+.hub .hub-hero .eyebrow,.hub .hub-hero p{color:#d6eafa;margin:0}
+.hub-hero h1{font-size:clamp(23px,3vw,34px);margin:8px 0}
+#resume:not([hidden]){display:block;width:fit-content;max-width:100%;margin-top:14px;padding:10px 15px;border-radius:11px;background:#d3fcf2;color:#123e4b;text-decoration:none;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:14px;font-weight:700}
+.shortcut{border:none;background:none;cursor:pointer;justify-content:center;flex:1;white-space:nowrap}
+.hub-shortcuts{border-radius:14px}
+.subject-card .subject-icon{position:absolute;right:22px;top:21px}
+.subject-card .sub-en,.subject-tags,.ab-icon,.action-btn .ab-sub,.action-btn>span:last-child{display:none}
+.subject-card h2,.subject-metrics{padding-right:60px}
+.subject-card .sub-desc{font-size:14px;margin:9px 0 15px}
+.subject-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.subject-actions .action-btn{justify-content:center;padding:8px 2px;border-radius:10px;min-height:44px}
+.subject-actions .practice-link{border-style:solid}
+.subject-card,.hub-shortcuts{box-shadow:var(--shadow-sm);border:1px solid var(--border)}
+.subject-card:focus{outline:2px solid var(--card);outline-offset:2px}
+.pdf-links{align-items:center;font-size:12px;color:var(--muted)}
+.pdf-links a{padding:6px 0}
+.hub-features{display:none}
+@media(max-width:600px){.hub-hero{margin:12px 0;padding:19px 16px}.hub-hero svg{width:24%;opacity:.6}.hub-hero h1{font-size:20px}.hub .hub-hero p{font-size:12px}.hub-hero #resume{max-width:80%}.subject-card h2{font-size:18px}.subject-card .subject-icon{width:37px;height:37px;right:14px;top:16px}.subject-metrics{padding:0}.subject-card h2{padding-right:36px}.subject-card .sub-desc{display:none}.subject-actions{margin-top:9px}.hub-grid{gap:12px}.subject-card{padding:16px 13px 10px}.subject-metrics span{padding:2px 6px}.subject-progress{margin:5px 0}.shortcut{padding:0 6px}.pdf-links{margin-top:5px}.hub-shortcuts{position:sticky;top:58px;z-index:10;background:var(--surface)}.subject-card{scroll-margin-top:120px}}
 </style>
 </head>
 <body class="hub">
 <div class="hub-wrap">
-  <nav class="hub-nav">
+  <nav class="hub-nav" aria-label="学习中心导航">
     <div class="hub-logo"><span class="brand-mark">学</span><span>学习中心</span><span class="hub-logo-sub">STUDY HUB</span></div>
     <div class="hub-nav-right">
-      <span class="hub-badge">📴 离线可用 · 无需登录</span>
+      <span class="hub-badge">进度保存在此浏览器</span>
       <button type="button" class="icon-btn" id="themeBtn" aria-label="切换主题">🌙 深色</button>
     </div>
   </nav>
 
   <header class="hub-hero">
-    <div class="eyebrow">INTERACTIVE REVIEW · 期末复习</div>
-    <h1>把复习变成<span class="grad">可以点击的</span>旅程</h1>
-    <p>高数、化学、历史、思修的讲义、考卷和刷题都在这里。翻开就能看解答，点一下就能测试自己，还能按章节即刷即看解析——所有进度自动保存在本机。</p>
+    <div class="eyebrow">STUDY HUB　/　期末复习</div>
+    <h1 id="welcome">今天从哪一科开始？</h1>
+    <p id="overview">4 门课程 · 300 道例题 · 167 道练习</p>
+    <a id="resume" hidden>继续阅读 →</a>
+    <svg viewBox="0 0 360 180" aria-hidden="true"><circle cx="225" cy="85" r="72" fill="#92e1d6"/><circle cx="294" cy="26" r="12" fill="#ffda87"/><path fill="#4472bc" d="M0 128Q72 74 168 126T360 110V180H0Z"/><path fill="#234985" d="M0 158Q80 108 174 145T360 135V180H0Z"/><g fill="#f2faff"><path d="M184 128Q193 95 161 78Q138 67 132 35Q164 56 184 52Q207 52 217 78Q229 53 252 54Q272 57 300 40Q292 71 265 82Q231 94 229 132Z"/><path d="M99 35l4 10 10 4-10 4-4 10-4-10-10-4 10-4zM318 83l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/></g><path fill="#337eae" d="M0 168Q76 175 161 134T360 146V180H0Z"/></svg>
   </header>
 
+  <nav class="hub-shortcuts" aria-label="快速进入学科">
+    <span class="shortcut-label">快速进入</span>
+    <button class="shortcut" aria-controls="subject-math">高数</button>
+    <button class="shortcut" aria-controls="subject-chem">化学</button>
+    <button class="shortcut" aria-controls="subject-history">历史</button>
+    <button class="shortcut" aria-controls="subject-sixiu">思修</button>
+  </nav>
+
   <main class="hub-grid">
-    <section class="subject-card math">
+    <section class="subject-card math" id="subject-math" aria-labelledby="subject-math-title">
       <div class="subject-icon" aria-hidden="true">∑</div>
       <div class="sub-en">Advanced Mathematics · Vol.1 + Vol.2</div>
-      <h2>高等数学（含下册拓展）</h2>
-      <p class="sub-desc">十三章 · 152 道典型例题 · 52 道刷题 · 一套 100 分综合测试卷。第 1～7 章上册主体，第 8～13 章下册拓展（空间解析几何、多元微分应用、重积分、曲线曲面积分、无穷级数、常微分方程），新增「高数」资料已全部并入。</p>
+      <h2 id="subject-math-title">高等数学（含下册拓展）</h2>
+      <div class="subject-metrics" aria-label="高数资料规模"><span>13 章</span><span>152 例题</span><span>52 道刷题</span></div>
+      <p class="sub-desc">上册系统复习 + 下册六章拓展，从函数极限、导数与积分，一直延伸到空间解析几何、级数和微分方程。</p>
       <div class="subject-tags"><span>函数与极限</span><span>导数与微分</span><span>中值定理</span><span>不定积分</span><span>定积分</span><span>多元微分</span><span>二重积分</span><span>下册拓展</span><span>级数与微分方程</span></div>
       <div class="subject-progress" data-progress="math"></div>
       <div class="subject-actions">
@@ -722,11 +828,12 @@ html[data-theme="dark"] body.hub .hub-logo .hub-logo-sub { color: #7d90aa; }
       <div class="pdf-links"><span>打印版 PDF：</span><a href="../math-review/高等数学（上）复习讲义.pdf">复习讲义（含下册拓展）</a><a href="../math-review/高等数学（上）综合测试卷（含答案）.pdf">综合测试卷</a></div>
     </section>
 
-    <section class="subject-card chem">
+    <section class="subject-card chem" id="subject-chem" aria-labelledby="subject-chem-title">
       <div class="subject-icon" aria-hidden="true">⚗</div>
       <div class="sub-en">Inorganic &amp; Analytical Chemistry</div>
-      <h2>无机及分析化学</h2>
-      <p class="sub-desc">七章 · 78 道典型例题 · 一套 100 分综合测试卷。从分散体系到氧化还原，把公式、计算与易错点一次理清。</p>
+      <h2 id="subject-chem-title">无机及分析化学</h2>
+      <div class="subject-metrics" aria-label="化学资料规模"><span>7 章</span><span>78 例题</span><span>35 道刷题</span></div>
+      <p class="sub-desc">从分散体系、热力学与化学平衡，到酸碱、沉淀、配位和氧化还原，串联概念、公式与计算。</p>
       <div class="subject-tags"><span>分散体系</span><span>化学热力学</span><span>速率与平衡</span><span>酸碱平衡</span><span>沉淀溶解平衡</span><span>配位化合物</span><span>氧化还原</span></div>
       <div class="subject-progress" data-progress="chem"></div>
       <div class="subject-actions">
@@ -737,11 +844,12 @@ html[data-theme="dark"] body.hub .hub-logo .hub-logo-sub { color: #7d90aa; }
       <div class="pdf-links"><span>打印版 PDF：</span><a href="../chem-review/无机及分析化学复习讲义.pdf">复习讲义</a><a href="../chem-review/无机及分析化学综合测试卷（含答案）.pdf">综合测试卷</a></div>
     </section>
 
-    <section class="subject-card history">
+    <section class="subject-card history" id="subject-history" aria-labelledby="subject-history-title">
       <div class="subject-icon" aria-hidden="true">史</div>
       <div class="sub-en">Modern Chinese History</div>
-      <h2>中国近现代史纲要</h2>
-      <p class="sub-desc">导言 + 十章 · 重点精讲 · 37 题综合测试卷。重点标注半殖民地半封建社会、两大任务与两大矛盾，第三、四、五章及第六章第四、五节地毯式梳理。</p>
+      <h2 id="subject-history-title">中国近现代史纲要</h2>
+      <div class="subject-metrics" aria-label="历史资料规模"><span>导言 + 10 章</span><span>47 例题</span><span>40 道刷题</span></div>
+      <p class="sub-desc">全书重点精讲，突出第一章社会性质、矛盾与任务，第三至五章，以及抗日战争第四、五节。</p>
       <div class="subject-tags"><span>半殖民地半封建社会</span><span>两大任务</span><span>辛亥革命</span><span>建党与大革命</span><span>革命新道路</span><span>抗日战争</span><span>新中国与新时代</span></div>
       <div class="subject-progress" data-progress="history"></div>
       <div class="subject-actions">
@@ -752,11 +860,12 @@ html[data-theme="dark"] body.hub .hub-logo .hub-logo-sub { color: #7d90aa; }
       <div class="pdf-links"><span>打印版 PDF：</span><a href="../history-review/中国近现代史纲要复习讲义.pdf">复习讲义</a><a href="../history-review/中国近现代史纲要综合测试卷（含答案）.pdf">综合测试卷</a></div>
     </section>
 
-    <section class="subject-card sixiu">
+    <section class="subject-card sixiu" id="subject-sixiu" aria-labelledby="subject-sixiu-title">
       <div class="subject-icon" aria-hidden="true">德</div>
       <div class="sub-en">Ideological, Moral &amp; Rule of Law Education</div>
-      <h2>思想道德与法治</h2>
-      <p class="sub-desc">绪论 + 六章 · 「背中背」22 个考点全覆盖 · 37 题综合测试卷。个人与社会、理想信念、中国精神、核心价值观、道德与法治，一页一页背下来。</p>
+      <h2 id="subject-sixiu-title">思想道德与法治</h2>
+      <div class="subject-metrics" aria-label="思修资料规模"><span>绪论 + 6 章</span><span>22 个背中背考点</span><span>40 道刷题</span></div>
+      <p class="sub-desc">以《思修背中背》考点为骨架，覆盖人生观、理想信念、中国精神、核心价值观、道德与法治。</p>
       <div class="subject-tags"><span>人生观</span><span>理想信念</span><span>中国精神</span><span>核心价值观</span><span>道德品格</span><span>法治素养</span><span>背中背</span></div>
       <div class="subject-progress" data-progress="sixiu"></div>
       <div class="subject-actions">
@@ -775,7 +884,7 @@ html[data-theme="dark"] body.hub .hub-logo .hub-logo-sub { color: #7d90aa; }
     <div class="feature"><b><span class="f-ico">💾</span>进度自动留痕</b>阅读位置、掌握标记、作答与成绩都存在本机浏览器里，无需联网、无需账号，打开就能继续。</div>
   </section>
 
-  <footer class="hub-footer">学习中心 · 交互式复习资料 <span>·</span> 高数 / 化学 / 历史 / 思修 <span>·</span> 离线可用 <span>·</span> 由鲸鱼娘整理</footer>
+  <footer class="hub-footer">进度仅保存在当前浏览器 · 冰凉主人的星渊之鲸</footer>
 </div>
 <script>(function () {
   'use strict';
@@ -797,17 +906,36 @@ html[data-theme="dark"] body.hub .hub-logo .hub-logo-sub { color: #7d90aa; }
   /* 若浏览器允许同源共享本地存储，则展示最近的复习进度（http 访问时可用）；file:// 下可能各自独立，不影响使用 */
   var totals = { math: 152, chem: 78, history: 47, sixiu: 23 };
   var practiceTotals = { math: 52, chem: 35, history: 40, sixiu: 40 };
+  document.querySelectorAll('.shortcut').forEach(button => button.onclick = () => {
+    const target = document.getElementById(button.getAttribute('aria-controls'));
+    target.tabIndex = -1;
+    target.focus({preventScroll:true});
+    target.scrollIntoView({block:'start'});
+  });
+  function refresh() {
+  let latest = 0, solved = 0, missed = 0;
+  const resume = document.getElementById('resume');
+  resume.hidden = true;
+  document.getElementById('welcome').textContent = '今天从哪一科开始？';
   Object.keys(totals).forEach(function (sub) {
     var el = document.querySelector('[data-progress="' + sub + '"]');
     if (!el) return;
     var parts = [];
+    el.style.display = 'none';
     try {
       var review = JSON.parse(localStorage.getItem('dsh-review-' + sub + '-v1') || 'null');
       if (review && review.mastered) {
         var done = Object.keys(review.mastered).filter(function (k) { return review.mastered[k]; }).length;
         if (done > 0) parts.push('已掌握 ' + done + ' / ' + totals[sub] + ' 道例题');
       }
-      if (review && review.lastSectionTitle) {
+      if (review && review.lastSectionTitle && review.lastY !== 0) {
+        if (review.savedAt > latest) {
+          latest = review.savedAt;
+          document.getElementById('welcome').textContent = '接着读 · ' + el.parentElement.querySelector('h2').textContent.split('（')[0];
+          resume.href = sub + '-handbook.html';
+          resume.textContent = '继续阅读　' + review.lastSectionTitle + ' →';
+          resume.hidden = false;
+        }
         var readPart = '上次读到「' + String(review.lastSectionTitle).slice(0, 18) + (String(review.lastSectionTitle).length > 18 ? '…' : '') + '」';
         if (typeof review.lastReadPct === 'number') readPart += ' · ' + Math.round(review.lastReadPct) + '%';
         parts.push(readPart);
@@ -820,12 +948,19 @@ html[data-theme="dark"] body.hub .hub-logo .hub-logo-sub { color: #7d90aa; }
         var practice = JSON.parse(localStorage.getItem('dsh-practice-' + sub + '-v1') || 'null');
         if (practice && practice.answers) {
           var pDone = Object.keys(practice.answers).length;
+          solved += pDone;
+          missed += Object.values(practice.answers).filter(a => a && !a.correct).length;
           if (pDone > 0) parts.push('已刷题 ' + pDone + ' / ' + practiceTotals[sub]);
         }
       }
     } catch (e) {}
-    if (parts.length) { el.textContent = '📈 ' + parts.join(' · '); el.style.display = 'inline-block'; }
+    if (parts.length) { el.textContent = parts.join(' · '); el.style.display = 'inline-block'; }
   });
+  document.getElementById('overview').textContent = solved ? `已练 ${solved} / 167 题　·　${missed} 道错题待巩固` : '4 门课程 · 300 道例题 · 167 道练习';
+  }
+  refresh();
+  window.addEventListener('pageshow', () => { refresh(); try { theme = localStorage.getItem(THEME_KEY) || theme; apply(theme); } catch {} });
+  window.addEventListener('storage', refresh);
 })();
 </script>
 </body>

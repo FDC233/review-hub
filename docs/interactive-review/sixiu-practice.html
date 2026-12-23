@@ -563,6 +563,24 @@ body.paused .exam-main { filter: blur(7px); pointer-events: none; user-select: n
   .exam-top .brand-mark { width: 28px; height: 28px; border-radius: 8px; font-size: 13px; }
 }
 
+.sheetBtn{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:45;min-height:44px;box-shadow:var(--shadow-md);color:var(--accent-strong);border-color:var(--accent)}
+.submitted .sheetBtn,.paused .sheetBtn{display:none}
+#questionSheet{width:min(94vw,480px);max-height:80dvh;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:20px;box-shadow:var(--shadow-lg);overscroll-behavior:contain}
+#questionSheet::backdrop{background:#09172988}
+#questionSheet header{display:flex;align-items:center;justify-content:space-between;position:sticky;top:-16px;background:var(--surface);padding:8px 0}
+#questionSheet p{font-size:13px;color:var(--text-soft)}
+#questionSheet h3{margin:14px 0 7px;font-size:15px}
+#questionSheet div{display:grid;grid-template-columns:repeat(auto-fit,minmax(45px,1fr));gap:6px}
+#questionSheet .btn{min-height:44px;padding:4px 8px}
+.toast{max-width:92vw;white-space:normal;border-radius:14px;overflow-wrap:anywhere}
+.notes,.ex-question,.solution-inner p,.q-stem,.option,.exp-box{font-size:16px;line-height:1.85}
+.content-inner{max-width:840px}.sidebar{overscroll-behavior:contain}.toc a.toc-section{font-size:13px;padding-block:8px}
+.ex-master,.ex-toggle,.sa-btn,.ss-btn,.topbar .btn{min-height:40px}.ss-btn{width:39px}
+.cover-meta{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}.meta-tile,.result-info,.fill-input{min-width:0}.fill-input,.work-input{font-size:16px;max-width:100%}
+.opt-body{overflow-x:auto}.katex-display>.katex{min-width:max-content}
+@media(max-width:780px){.cover-meta{grid-template-columns:repeat(2,minmax(0,1fr))}.search-results{position:fixed;top:60px;left:8px;right:8px;max-height:55dvh}.search-box input{font-size:16px}.handbook .top-spacer{display:none}.topbar .menu-btn{height:44px}.q-card{scroll-margin-bottom:80px}.toc a{min-height:40px}.cover-card{padding:20px 16px}.handbook .top-actions .primary{font-size:0}.handbook .top-actions .primary:after{content:'考卷';font-size:13px}.ss-btn{width:38px;min-height:38px}.handbook .search-box{height:42px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important}}
+@media print{.sheetBtn,#questionSheet{display:none!important}}
 /* 打印 */
 @media print {
   .topbar, .reading-bar, .sidebar, .overlay, .resume-pill, .toast, .exam-head, .pause-mask, .modal-mask, .ex-actions, .r-actions, .selfscore, .score-float, .search-wrap, .exam-tip { display: none !important; }
@@ -697,6 +715,19 @@ html[data-theme="dark"] .p-option.selected .opt-key { color: #07111f; }
   .p-card-head .p-card-index { flex-basis: 100%; margin-left: 0; text-align: right; }
 }
 
+.p-card{scroll-margin-top:78px}
+#retry{margin-top:12px;min-height:44px}
+.p-chips{position:relative}
+.p-option:disabled{opacity:1}
+.p-option.dim{opacity:.78}
+.p-nav .btn:disabled{opacity:.52;cursor:default;box-shadow:none}
+@media screen and (max-width:720px){
+ .p-hero{gap:8px;padding:14px 16px}.p-hero h1{font-size:18px;margin:0}.p-hero .p-kicker,.p-hero p,.p-stat:nth-child(1),.p-card-head .type,#pModeHint{display:none}
+ .p-hero-stats{display:flex;gap:14px}.p-stat{display:flex;flex-direction:row-reverse;align-items:center;gap:6px;background:none;border:0;padding:0}.p-stat b{font-size:16px}.p-stat span{font-size:12px}
+ .p-progress-line{margin:0;height:4px}.p-toolbar{margin:9px 0}.p-chip{max-width:100%;overflow:hidden;text-overflow:ellipsis;min-height:42px}.p-filter-row .btn,.p-seg button{min-height:40px}
+ .p-nav{position:sticky;bottom:0;padding:9px 0 calc(9px + env(safe-area-inset-bottom));background:var(--bg);z-index:4;border-top:1px solid var(--border)}
+ .p-nav .btn{min-height:45px}.p-feedback{scroll-margin-bottom:86px}.p-option,.p-stem{font-size:16px}.p-explain-body{font-size:15px}.p-tag{max-width:100%}.p-card-head{gap:4px}.p-card-head .p-card-index{flex-basis:auto;margin-left:auto}
+}
 @media print {
   .practice-body .topbar, .p-toolbar, .p-nav, .p-foot-note, .p-progress-wrap { display: none !important; }
   .practice-main { max-width: none; padding: 0; }
@@ -816,7 +847,7 @@ html[data-theme="dark"] .p-option.selected .opt-key { color: #07111f; }
   function countDone() { return Object.keys(state.answers).length; }
   function countCorrect() { var n = 0; Object.keys(state.answers).forEach(function (id) { if (state.answers[id].correct) n++; }); return n; }
 
-  var cardEl = $('#pCard'), emptyEl = $('#pEmpty');
+  var cardEl = $('#pCard'), emptyEl = $('#pEmpty'), retrying = null;
 
   function updateHero() {
     var done = countDone(), correct = countCorrect();
@@ -885,7 +916,7 @@ html[data-theme="dark"] .p-option.selected .opt-key { color: #07111f; }
     cardEl.dataset.qid = q.id;
     $('#pPrev').disabled = false; $('#pShuffle').disabled = false; $('#pNext').disabled = false;
     var a = state.answers[q.id];
-    var locked = !!a;
+    var locked = !!a && retrying !== q.id;
     var opts = q.options.map(function (o) {
       var cls = 'p-option';
       if (locked) {
@@ -894,7 +925,7 @@ html[data-theme="dark"] .p-option.selected .opt-key { color: #07111f; }
         else if (a.choice === o.key) cls += ' wrong';
         else cls += ' dim';
       }
-      return '<button type="button" class="' + cls + '" data-key="' + o.key + '"' + (locked ? ' disabled' : '') + ' aria-pressed="' + (a && a.choice === o.key ? 'true' : 'false') + '"><span class="opt-key">' + o.key + '</span><span class="opt-html">' + o.html + '</span></button>';
+      return '<button type="button" class="' + cls + '" data-key="' + o.key + '"' + (locked ? ' disabled' : '') + ' aria-pressed="' + (locked && a.choice === o.key ? 'true' : 'false') + '"><span class="opt-key">' + o.key + '</span><span class="opt-html">' + o.html + '</span></button>';
     }).join('');
     var feedback = '';
     if (locked) {
@@ -913,16 +944,20 @@ html[data-theme="dark"] .p-option.selected .opt-key { color: #07111f; }
       '</div>' +
       '<div class="p-stem">' + q.stemHtml + '</div>' +
       '<div class="p-options" role="group" aria-label="选项">' + opts + '</div>' +
-      feedback;
+      feedback + (locked ? '<button class="btn" id="retry">重新作答</button>' : '');
+    if (locked) $('#retry').onclick = () => { retrying = q.id; renderCard(); cardEl.scrollIntoView({block:'start'}); };
     var prevList = computeList();
     var pidx = prevList.findIndex(function (x) { return x.id === q.id; });
     $('#pIndex').textContent = pidx >= 0 ? ('第 ' + (pidx + 1) + ' / ' + prevList.length + ' 题') : ('共 ' + prevList.length + ' 题待刷');
     // 不在当前筛选里的已答题（如“未做”模式下刚作答）不阻止“下一题”
-    $('#pNext').disabled = prevList.length === 0;
+    $('#pPrev').disabled = !prevList.length || pidx === 0;
+    $('#pNext').disabled = !prevList.length || pidx === prevList.length-1;
+    $('#pShuffle').disabled = !prevList.length;
     // 点击选项
     $$('.p-option', cardEl).forEach(function (btn) {
       btn.addEventListener('click', function () {
-        if (state.answers[q.id]) return;
+        if (locked) return;
+        retrying = null;
         var key = btn.dataset.key;
         state.answers[q.id] = { choice: key, correct: key === q.answer };
         save();
@@ -934,6 +969,7 @@ html[data-theme="dark"] .p-option.selected .opt-key { color: #07111f; }
   }
 
   function renderAll() {
+    retrying = null;
     updateHero();
     renderChips();
     renderModes();
@@ -959,7 +995,7 @@ html[data-theme="dark"] .p-option.selected .opt-key { color: #07111f; }
     state.currentId = target.id;
     save();
     renderAll();
-    try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) {}
+    cardEl.scrollIntoView({block:'start',behavior:'instant'});
   }
 
   function shuffle() {
@@ -970,7 +1006,7 @@ html[data-theme="dark"] .p-option.selected .opt-key { color: #07111f; }
     state.currentId = q.id;
     save();
     renderAll();
-    try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) {}
+    cardEl.scrollIntoView({block:'start',behavior:'instant'});
   }
 
   /* ---------- events ---------- */
