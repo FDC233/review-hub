@@ -786,6 +786,18 @@ html[data-theme="dark"] body.hub .action-btn.papers-link{color:var(--card);backg
 .pdf-links a{padding:6px 0}
 .hub-features{display:none}
 @media(max-width:600px){.hub-hero{margin:12px 0;padding:19px 16px}.hub-hero svg{width:24%;opacity:.6}.hub-hero h1{font-size:20px}.hub .hub-hero p{font-size:12px}.hub-hero #resume{max-width:80%}.subject-card h2{font-size:18px}.subject-card .subject-icon{width:37px;height:37px;right:14px;top:16px}.subject-metrics{padding:0}.subject-card h2{padding-right:36px}.subject-card .sub-desc{display:none}.subject-actions{margin-top:9px}.hub-grid{gap:12px}.subject-card{padding:16px 13px 10px}.subject-metrics span{padding:2px 6px}.subject-progress{margin:5px 0}.shortcut{padding:0 6px}.pdf-links{margin-top:5px}.hub-shortcuts{position:sticky;top:58px;z-index:10;background:var(--surface)}.subject-card{scroll-margin-top:120px}}
+.hub-shortcuts .shortcut { min-height: 40px; }
+.hub-shortcuts .shortcut:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; background: var(--surface-2); }
+.subject-card:focus-visible { outline: 3px solid var(--card); outline-offset: 3px; }
+.action-btn:focus-visible, #resume:focus-visible { outline: 3px solid var(--card, var(--accent)); outline-offset: 3px; }
+#overview { font-variant-numeric: tabular-nums; }
+@media(max-width:600px){
+  .hub-hero #resume:not([hidden]) { white-space: normal; overflow-wrap: anywhere; line-height: 1.45; }
+  .hub-shortcuts { scroll-padding-inline: 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hub-shortcuts .shortcut, .subject-card, .action-btn { transition: none !important; }
+}
 </style>
 </head>
 <body class="hub">
@@ -801,7 +813,7 @@ html[data-theme="dark"] body.hub .action-btn.papers-link{color:var(--card);backg
   <header class="hub-hero">
     <div class="eyebrow">STUDY HUB　/　期末复习</div>
     <h1 id="welcome">今天从哪一科开始？</h1>
-    <p id="overview">4 门课程 · 300 道例题 · 167 道练习</p>
+    <p id="overview" aria-live="polite">4 门课程 · 300 道例题 · 300 道练习</p>
     <a id="resume" hidden>继续阅读 →</a>
     <svg viewBox="0 0 360 180" aria-hidden="true"><circle cx="225" cy="85" r="72" fill="#92e1d6"/><circle cx="294" cy="26" r="12" fill="#ffda87"/><path fill="#4472bc" d="M0 128Q72 74 168 126T360 110V180H0Z"/><path fill="#234985" d="M0 158Q80 108 174 145T360 135V180H0Z"/><g fill="#f2faff"><path d="M184 128Q193 95 161 78Q138 67 132 35Q164 56 184 52Q207 52 217 78Q229 53 252 54Q272 57 300 40Q292 71 265 82Q231 94 229 132Z"/><path d="M99 35l4 10 10 4-10 4-4 10-4-10-10-4 10-4zM318 83l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/></g><path fill="#337eae" d="M0 168Q76 175 161 134T360 146V180H0Z"/></svg>
   </header>
@@ -911,11 +923,12 @@ html[data-theme="dark"] body.hub .action-btn.papers-link{color:var(--card);backg
   /* 若浏览器允许同源共享本地存储，则展示最近的复习进度（http 访问时可用）；file:// 下可能各自独立，不影响使用 */
   var totals = { math: 152, chem: 78, history: 47, sixiu: 23 };
   var practiceTotals = { math: 52, chem: 35, history: 120, sixiu: 93 };
+  var practiceTotal = Object.values(practiceTotals).reduce(function (sum, total) { return sum + total; }, 0);
   document.querySelectorAll('.shortcut').forEach(button => button.onclick = () => {
     const target = document.getElementById(button.getAttribute('aria-controls'));
     target.tabIndex = -1;
     target.focus({preventScroll:true});
-    target.scrollIntoView({block:'start'});
+    target.scrollIntoView({block:'start', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
   });
   function refresh() {
   let latest = 0, solved = 0, missed = 0;
@@ -961,7 +974,7 @@ html[data-theme="dark"] body.hub .action-btn.papers-link{color:var(--card);backg
     } catch (e) {}
     if (parts.length) { el.textContent = parts.join(' · '); el.style.display = 'inline-block'; }
   });
-  document.getElementById('overview').textContent = solved ? `已练 ${solved} / 167 题　·　${missed} 道错题待巩固` : '4 门课程 · 300 道例题 · 167 道练习';
+  document.getElementById('overview').textContent = solved ? `已练 ${solved} / ${practiceTotal} 题　·　${missed} 道错题待巩固` : `4 门课程 · 300 道例题 · ${practiceTotal} 道练习`;
   }
   refresh();
   window.addEventListener('pageshow', () => { refresh(); try { theme = localStorage.getItem(THEME_KEY) || theme; apply(theme); } catch {} });
