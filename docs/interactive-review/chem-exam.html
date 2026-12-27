@@ -712,15 +712,17 @@ body.paused .exam-main { filter: blur(7px); pointer-events: none; user-select: n
   /* ---------------- 渲染题目骨架 ---------------- */
   function typeLabel(sec) {
     if (sec.type === 'choice') return '单项选择';
+    if (sec.type === 'judge') return '判断题';
     if (sec.type === 'multi') return '多项选择';
     if (sec.type === 'fill') return '填空题';
     return sec.shortTitle.replace(/^[一二三四五六七八九十]+、/, '');
   }
+  function pointsOf(sec, q) { return q && q.points != null ? q.points : sec.per; }
   function qHtml(sec, q) {
     var h = '<div class="q-card" id="q-' + q.id + '" data-qid="' + q.id + '">';
-    h += '<div class="q-meta"><span class="q-num">' + q.num + '</span><span class="q-type">' + typeLabel(sec) + '</span><span class="q-points">' + sec.per + ' 分</span><span class="q-status"></span></div>';
+    h += '<div class="q-meta"><span class="q-num">' + q.num + '</span><span class="q-type">' + typeLabel(sec) + '</span><span class="q-points">' + pointsOf(sec, q) + ' 分</span><span class="q-status"></span></div>';
     h += '<div class="q-stem">' + q.stemHtml + '</div>';
-    if (sec.type === 'choice' || sec.type === 'multi') {
+    if (sec.type === 'choice' || sec.type === 'judge' || sec.type === 'multi') {
       h += '<div class="options">' + q.options.map(function (o) {
         return '<button type="button" class="option" data-key="' + o.key + '" aria-pressed="false"><span class="opt-key">' + o.key + '</span><span class="opt-body">' + o.html + '</span></button>';
       }).join('') + '</div>';
@@ -733,7 +735,7 @@ body.paused .exam-main { filter: blur(7px); pointer-events: none; user-select: n
       h += '<textarea class="work-input" placeholder="在这里写下你的解答过程（可选；交卷后对照参考答案自评）" aria-label="第 ' + q.num + ' 题解答过程"></textarea>';
       h += '<div class="explanation"><div class="exp-label">参考答案与解析</div><div class="exp-box">' + q.solutionHtml + '</div></div>';
       h += '<div class="selfscore"><span class="ss-label">自评得分</span>';
-      for (var i = 0; i <= sec.per; i++) h += '<button type="button" class="ss-btn" data-score="' + i + '">' + i + '</button>';
+      for (var i = 0; i <= pointsOf(sec, q); i++) h += '<button type="button" class="ss-btn" data-score="' + i + '">' + i + '</button>';
       h += '<span class="ss-current">待自评</span></div>';
     }
     h += '</div>';
@@ -754,7 +756,9 @@ body.paused .exam-main { filter: blur(7px); pointer-events: none; user-select: n
   /* ---------------- 封面 ---------------- */
   function renderCover() {
     var structure = DATA.sections.map(function (sec) {
-      return '<div class="structure-item"><div class="s-name">' + esc(sec.shortTitle.replace(/^[一二三四]、/, '')) + '</div><div class="s-count">' + sec.questions.length + '<small>题 · 每题 ' + sec.per + ' 分</small></div></div>';
+      var secTotal = sec.questions.reduce(function (a, q) { return a + pointsOf(sec, q); }, 0);
+      var uniform = sec.questions.every(function (q) { return pointsOf(sec, q) === sec.per; });
+      return '<div class="structure-item"><div class="s-name">' + esc(sec.shortTitle.replace(/^[一二三四五]、/, '')) + '</div><div class="s-count">' + sec.questions.length + '<small>题 · ' + (uniform ? '每题 ' + sec.per + ' 分' : '共 ' + secTotal + ' 分') + '</small></div></div>';
     }).join('');
     var selfMax = DATA.sections.filter(function (s) { return s.type === 'written'; }).reduce(function (a, s) { return a + s.questions.length * s.per; }, 0);
     coverView.innerHTML =
@@ -765,18 +769,18 @@ body.paused .exam-main { filter: blur(7px); pointer-events: none; user-select: n
         '<div class="cover-meta">' +
           '<div class="meta-tile"><b>' + DATA.totalScore + ' 分</b><span>满分</span></div>' +
           '<div class="meta-tile"><b>' + DATA.duration + ' 分钟</b><span>限时</span></div>' +
-          '<div class="meta-tile"><b>' + DATA.totalQuestions + ' 题</b><span>四大题型</span></div>' +
+          '<div class="meta-tile"><b>' + DATA.totalQuestions + ' 题</b><span>试卷题目</span></div>' +
           '<div class="meta-tile"><b>' + selfMax + ' 分</b><span>解答题自评</span></div>' +
         '</div>' +
         '<div class="cover-structure">' + structure + '</div>' +
         '<div class="cover-notes"><b>考试说明</b><ul>' +
           '<li>开始后计时 <b>' + DATA.duration + ' 分钟</b>，倒计时结束会自动交卷；答题过程中可以暂停。</li>' +
-          '<li><b>选择题</b>（含多选）由系统自动批改' + (DATA.sections.some(function (s) { return s.type === 'fill'; }) ? '；<b>填空题</b>按标准答案自动比对，若你的写法等价但未被识别，可点击「算我对」自评' : '；多选题须全部选对得分，多选、少选、错选均不得分') + '。</li>' +
+          '<li><b>客观题</b>（单项选择、多项选择、判断）由系统自动批改' + (DATA.sections.some(function (s) { return s.type === 'fill'; }) ? '；<b>填空题</b>按标准答案自动比对，若你的写法等价但未被识别，可点击「算我对」自评' : '；多选题须全部选对得分，多选、少选、错选均不得分') + '。</li>' +
           '<li><b>简答题 / 材料分析题 / 计算题</b>可在答题区写下要点或过程（可选），交卷后对照参考答案与解析<b>自评得分</b>。</li>' +
           '<li>作答实时保存在本机浏览器，刷新页面不会丢失；点击「交卷」后不能再修改选项。</li>' +
         '</ul></div>' +
-        '<div class="cover-actions"><button type="button" class="btn primary big" id="startBtn">开始考试 →</button><button type="button" class="btn big" id="blueprintBtn">查看考点分布</button></div>' +
-        '<div class="cover-links"><a href="index.html">← 返回学习中心</a><a href="' + DATA.handbookHref + '">先看复习讲义</a>' + (DATA.practiceHref ? '<a href="' + DATA.practiceHref + '">去刷题 →</a>' : '') + '<span>交卷后自动显示答案与详细解析</span></div>' +
+        '<div class="cover-actions"><button type="button" class="btn primary big" id="startBtn">' + (DATA.isPaper ? '开始整卷练习 →' : '开始考试 →') + '</button><button type="button" class="btn big" id="blueprintBtn">查看考点分布</button></div>' +
+        '<div class="cover-links"><a href="index.html">← 返回学习中心</a>' + (DATA.papersHref ? '<a href="' + DATA.papersHref + '">整卷练习库</a>' : '') + '<a href="' + DATA.handbookHref + '">先看复习讲义</a>' + (DATA.practiceHref ? '<a href="' + DATA.practiceHref + '">去刷题 →</a>' : '') + '<span>交卷后自动显示答案与详细解析</span></div>' +
         '<div class="blueprint" id="blueprintBox"><h3>考点分布</h3>' + (DATA.blueprintHtml || '') + '</div>' +
       '</div></div>';
     $('#startBtn').addEventListener('click', startNewExam);
@@ -884,7 +888,7 @@ body.paused .exam-main { filter: blur(7px); pointer-events: none; user-select: n
     var n = 0;
     DATA.sections.forEach(function (sec) {
       sec.questions.forEach(function (q) {
-        if (sec.type === 'choice') { if (state.choice[q.id]) n++; }
+        if (sec.type === 'choice' || sec.type === 'judge') { if (state.choice[q.id]) n++; }
         else if (sec.type === 'multi') { if ((state.multi[q.id] || []).length) n++; }
         else if (sec.type === 'fill') { if ((state.fill[q.id] || '').trim() !== '') n++; }
         else { if ((state.work[q.id] || '').trim() !== '') n++; }
@@ -897,7 +901,7 @@ body.paused .exam-main { filter: blur(7px); pointer-events: none; user-select: n
     DATA.sections.forEach(function (sec) {
       if (sec.type === 'written') return;
       sec.questions.forEach(function (q) {
-        if (sec.type === 'choice') { if (!state.choice[q.id]) n++; }
+        if (sec.type === 'choice' || sec.type === 'judge') { if (!state.choice[q.id]) n++; }
         else if (sec.type === 'multi') { if (!(state.multi[q.id] || []).length) n++; }
         else if (sec.type === 'fill') { if (!(state.fill[q.id] || '').trim()) n++; }
       });
@@ -978,37 +982,42 @@ body.paused .exam-main { filter: blur(7px); pointer-events: none; user-select: n
     return { score: 0, cardCls: 'pending', status: '待核对', feedbackCls: 'manual', line: '与标准答案写法不一致，系统暂判 0 分', detail: '若你的答案与标准答案等价（例如分数与小数、不同书写顺序或等价变形），请点击下方「算我对」自评。' };
   }
   function writtenOutcome(q, sec) {
+    var pts = pointsOf(sec, q);
     var sc = state.selfScores[q.id];
     if (sc == null) return { cls: 'pending', text: '待自评', score: 0, scored: false };
-    if (sc === sec.per) return { cls: 'ok', text: '✓ 正确（自评满分）', score: sc, scored: true };
+    if (sc === pts) return { cls: 'ok', text: '✓ 正确（自评满分）', score: sc, scored: true };
     if (sc === 0) return { cls: 'bad', text: '✗ 未得分（自评）', score: 0, scored: true };
-    return { cls: 'pending', text: '部分得分 ' + sc + '/' + sec.per + '（自评）', score: sc, scored: true };
+    return { cls: 'pending', text: '部分得分 ' + sc + '/' + pts + '（自评）', score: sc, scored: true };
   }
   function computeScore() {
-    var r = { choice: 0, multi: 0, fill: 0, written: 0, total: 0, choiceMax: 0, multiMax: 0, fillMax: 0, writtenMax: 0,
-      choiceRight: 0, choiceTotal: 0, multiRight: 0, multiTotal: 0, fillFull: 0, fillTotal: 0, writtenTotal: 0, writtenScored: 0, writtenFull: 0, answered: countAnswered() };
+    var r = { choice: 0, multi: 0, judge: 0, fill: 0, written: 0, total: 0, choiceMax: 0, multiMax: 0, judgeMax: 0, fillMax: 0, writtenMax: 0,
+      choiceRight: 0, choiceTotal: 0, multiRight: 0, multiTotal: 0, judgeRight: 0, judgeTotal: 0, fillFull: 0, fillTotal: 0, writtenTotal: 0, writtenScored: 0, writtenFull: 0, answered: countAnswered() };
     DATA.sections.forEach(function (sec) {
       sec.questions.forEach(function (q) {
         if (sec.type === 'choice') {
-          r.choiceMax += sec.per; r.choiceTotal++;
+          r.choiceMax += pointsOf(sec, q); r.choiceTotal++;
           if (state.choice[q.id] === q.answer) { r.choice += sec.per; r.choiceRight++; }
+        } else if (sec.type === 'judge') {
+          r.judgeMax += pointsOf(sec, q); r.judgeTotal++;
+          if (state.choice[q.id] === q.answer) { r.judge += pointsOf(sec, q); r.judgeRight++; }
         } else if (sec.type === 'multi') {
-          r.multiMax += sec.per; r.multiTotal++;
-          if (multiCorrect(q, state.multi[q.id] || [])) { r.multi += sec.per; r.multiRight++; }
+          r.multiMax += pointsOf(sec, q); r.multiTotal++;
+          if (multiCorrect(q, state.multi[q.id] || [])) { r.multi += pointsOf(sec, q); r.multiRight++; }
         } else if (sec.type === 'fill') {
           r.fillMax += sec.per; r.fillTotal++;
           var fo = fillOutcome(q, sec, state.fill[q.id] || '');
           r.fill += fo.score; if (fo.score === sec.per) r.fillFull++;
         } else {
-          r.writtenMax += sec.per; r.writtenTotal++;
+          var pts = pointsOf(sec, q);
+          r.writtenMax += pts; r.writtenTotal++;
           var wo = writtenOutcome(q, sec);
           if (wo.scored) { r.written += wo.score; r.writtenScored++; }
-          if (wo.score === sec.per) r.writtenFull++;
+          if (wo.score === pts) r.writtenFull++;
         }
       });
     });
-    r.total = r.choice + r.multi + r.fill + r.written;
-    r.notPerfect = (r.choiceTotal - r.choiceRight) + (r.multiTotal - r.multiRight) + (r.fillTotal - r.fillFull) + (r.writtenTotal - r.writtenFull);
+    r.total = r.choice + r.multi + r.judge + r.fill + r.written;
+    r.notPerfect = (r.choiceTotal - r.choiceRight) + (r.multiTotal - r.multiRight) + (r.judgeTotal - r.judgeRight) + (r.fillTotal - r.fillFull) + (r.writtenTotal - r.writtenFull);
     return r;
   }
 
@@ -1028,6 +1037,7 @@ body.paused .exam-main { filter: blur(7px); pointer-events: none; user-select: n
     updatePauseUI();
     renderTopbar();
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    window.requestAnimationFrame(function () { window.scrollTo(0, 0); });
     toast(auto ? '时间到，已自动交卷' : '已交卷，成绩已生成');
   }
   function enterReview() {
@@ -1064,6 +1074,7 @@ body.paused .exam-main { filter: blur(7px); pointer-events: none; user-select: n
     var items = '';
     if (score.choiceTotal) items += '<div class="r-item">单项选择 <b>' + score.choice + '</b> / ' + score.choiceMax + ' <span>（答对 ' + score.choiceRight + '/' + score.choiceTotal + '）</span></div>';
     if (score.multiTotal) items += '<div class="r-item">多项选择 <b>' + score.multi + '</b> / ' + score.multiMax + ' <span>（全对 ' + score.multiRight + '/' + score.multiTotal + '）</span></div>';
+    if (score.judgeTotal) items += '<div class="r-item">判断题 <b>' + score.judge + '</b> / ' + score.judgeMax + ' <span>（答对 ' + score.judgeRight + '/' + score.judgeTotal + '）</span></div>';
     if (score.fillTotal) items += '<div class="r-item">填空题 <b>' + score.fill + '</b> / ' + score.fillMax + ' <span>（' + score.fillFull + '/' + score.fillTotal + ' 题满分）</span></div>';
     if (score.writtenTotal) items += '<div class="r-item">' + writtenLabel + ' <b>' + score.written + '</b> / ' + score.writtenMax + ' <span>（自评）</span></div>';
     var html = '<div class="result-card" id="resultCard">' +
@@ -1076,16 +1087,16 @@ body.paused .exam-main { filter: blur(7px); pointer-events: none; user-select: n
           '<div class="r-actions">' +
             '<button type="button" class="btn' + (activeFilter ? ' active' : '') + '" id="wrongOnlyBtn"' + (score.notPerfect === 0 ? ' disabled' : '') + '>' + wrongBtnLabel(score) + '</button>' +
             '<button type="button" class="btn" id="printBtn">🖨 打印成绩单</button>' +
-            '<button type="button" class="btn danger-ghost" id="restartBtn">↻ 重新考试</button>' +
+            '<button type="button" class="btn danger-ghost" id="restartBtn">' + (DATA.isPaper ? '↻ 重新练习' : '↻ 重新考试') + '</button>' +
           '</div>' +
         '</div>' +
       '</div>' +
-      '<div class="r-note">说明：选择题（含多选）由系统自动判分；填空题按标准答案自动比对，等价写法未被识别时可点击题目下方的「算我对」自评；简答题、材料分析题、计算题等主观题请对照参考答案与解析自评得分。<b>总分 = 系统判分 + 自评分</b>，主观题未自评前按 0 分计。</div>' +
+      '<div class="r-note">说明：单项选择、多项选择、判断题由系统自动判分；填空题按标准答案自动比对，等价写法未被识别时可点击题目下方的「算我对」自评；简答题、材料分析题、计算题等主观题请对照参考答案与解析自评得分。<b>总分 = 系统判分 + 自评分</b>，主观题未自评前按 0 分计。</div>' +
     '</div>';
     resultHost.innerHTML = html;
     scoreFloat.classList.add('show');
     scoreFloatNum.textContent = score.total;
-    state.lastResult = { total: score.total, max: DATA.totalScore, choice: score.choice, fill: score.fill, written: score.written };
+    state.lastResult = { total: score.total, max: DATA.totalScore, choice: score.choice, multi: score.multi, judge: score.judge, fill: score.fill, written: score.written };
     saveState();
   }
 
@@ -1097,11 +1108,11 @@ body.paused .exam-main { filter: blur(7px); pointer-events: none; user-select: n
         if (!card) return;
         var statusEl = $('.q-status', card);
         card.classList.remove('ok', 'bad', 'pending');
-        if (sec.type === 'choice') {
+        if (sec.type === 'choice' || sec.type === 'judge') {
           var sel = state.choice[q.id];
           var right = sel === q.answer;
           card.classList.add(right ? 'ok' : 'bad');
-          statusEl.textContent = right ? '✓ 回答正确' : (sel ? '✗ 回答错误' : '✗ 未作答');
+          statusEl.textContent = right ? (sec.type === 'judge' ? '✓ 判断正确' : '✓ 回答正确') : (sel ? (sec.type === 'judge' ? '✗ 判断错误' : '✗ 回答错误') : '✗ 未作答');
           $$('.option', card).forEach(function (o) {
             var isAns = o.dataset.key === q.answer;
             var isWrongSel = !!sel && o.dataset.key === sel && !right;
@@ -1234,7 +1245,7 @@ body.paused .exam-main { filter: blur(7px); pointer-events: none; user-select: n
     }
     if (b.id === 'printBtn') { window.print(); return; }
     if (b.id === 'restartBtn') {
-      openModal('重新开始考试？', '当前作答、计时和成绩将被清空，且无法恢复。', '重新开始', function () {
+      openModal(DATA.isPaper ? '重新开始本套练习？' : '重新开始考试？', '当前作答、计时和成绩将被清空，且无法恢复。', '重新开始', function () {
         try { localStorage.removeItem(KEY); } catch (err) {}
         location.reload();
       });
@@ -1290,7 +1301,7 @@ body.paused .exam-main { filter: blur(7px); pointer-events: none; user-select: n
     hydrate();
     renderTopbar();
     updatePauseUI();
-    toast('考试开始，计时中…');
+    toast(DATA.isPaper ? '整卷练习开始，计时中…' : '考试开始，计时中…');
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
     tick();
   }

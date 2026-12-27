@@ -774,7 +774,10 @@ html[data-theme="dark"] body.hub .hub-logo .hub-logo-sub { color: #7d90aa; }
 .subject-card .sub-en,.subject-tags,.ab-icon,.action-btn .ab-sub,.action-btn>span:last-child{display:none}
 .subject-card h2,.subject-metrics{padding-right:60px}
 .subject-card .sub-desc{font-size:14px;margin:9px 0 15px}
-.subject-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.subject-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:7px}
+.action-btn.papers-link{background:var(--card-soft);color:var(--card-deep);border-color:color-mix(in srgb,var(--card) 32%,transparent)}
+.action-btn.papers-link:hover{transform:translateY(-2px);border-color:var(--card)}
+html[data-theme="dark"] body.hub .action-btn.papers-link{color:var(--card);background:rgba(255,255,255,.05);border-color:color-mix(in srgb,var(--card) 38%,transparent)}
 .subject-actions .action-btn{justify-content:center;padding:8px 2px;border-radius:10px;min-height:44px}
 .subject-actions .practice-link{border-style:solid}
 .subject-card,.hub-shortcuts{box-shadow:var(--shadow-sm);border:1px solid var(--border)}
@@ -848,14 +851,15 @@ html[data-theme="dark"] body.hub .hub-logo .hub-logo-sub { color: #7d90aa; }
       <div class="subject-icon" aria-hidden="true">史</div>
       <div class="sub-en">Modern Chinese History</div>
       <h2 id="subject-history-title">中国近现代史纲要</h2>
-      <div class="subject-metrics" aria-label="历史资料规模"><span>导言 + 10 章</span><span>47 例题</span><span>40 道刷题</span></div>
+      <div class="subject-metrics" aria-label="历史资料规模"><span>导言 + 10 章</span><span>47 例题</span><span>120 道刷题</span><span>2 套整卷</span></div>
       <p class="sub-desc">全书重点精讲，突出第一章社会性质、矛盾与任务，第三至五章，以及抗日战争第四、五节。</p>
       <div class="subject-tags"><span>半殖民地半封建社会</span><span>两大任务</span><span>辛亥革命</span><span>建党与大革命</span><span>革命新道路</span><span>抗日战争</span><span>新中国与新时代</span></div>
       <div class="subject-progress" data-progress="history"></div>
       <div class="subject-actions">
         <a class="action-btn primary" href="history-handbook.html"><span class="ab-left"><span class="ab-icon">📖</span><span>复习讲义 <span class="ab-sub">· 必背考点 + 例题解答</span></span></span><span aria-hidden="true">→</span></a>
         <a class="action-btn ghost" href="history-exam.html"><span class="ab-left"><span class="ab-icon">📝</span><span>综合测试卷 <span class="ab-sub">· 100 分 · 单选/多选/简答/材料</span></span></span><span aria-hidden="true">→</span></a>
-        <a class="action-btn practice-link" href="history-practice.html"><span class="ab-left"><span class="ab-icon">🎯</span><span>刷题训练 <span class="ab-sub">· 40 题 · 按章刷 · 即刷即看解析</span></span></span><span aria-hidden="true">→</span></a>
+        <a class="action-btn practice-link" href="history-practice.html"><span class="ab-left"><span class="ab-icon">🎯</span><span>刷题训练 <span class="ab-sub">· 120 题 · 按章刷 · 即刷即看解析</span></span></span><span aria-hidden="true">→</span></a>
+        <a class="action-btn papers-link" href="history-papers.html">整卷练习 · 2 套</a>
       </div>
       <div class="pdf-links"><span>打印版 PDF：</span><a href="../history-review/中国近现代史纲要复习讲义.pdf">复习讲义</a><a href="../history-review/中国近现代史纲要综合测试卷（含答案）.pdf">综合测试卷</a></div>
     </section>
@@ -864,14 +868,15 @@ html[data-theme="dark"] body.hub .hub-logo .hub-logo-sub { color: #7d90aa; }
       <div class="subject-icon" aria-hidden="true">德</div>
       <div class="sub-en">Ideological, Moral &amp; Rule of Law Education</div>
       <h2 id="subject-sixiu-title">思想道德与法治</h2>
-      <div class="subject-metrics" aria-label="思修资料规模"><span>绪论 + 6 章</span><span>22 个背中背考点</span><span>40 道刷题</span></div>
+      <div class="subject-metrics" aria-label="思修资料规模"><span>绪论 + 6 章</span><span>22 个背中背考点</span><span>93 道刷题</span><span>2 套整卷</span></div>
       <p class="sub-desc">以《思修背中背》考点为骨架，覆盖人生观、理想信念、中国精神、核心价值观、道德与法治。</p>
       <div class="subject-tags"><span>人生观</span><span>理想信念</span><span>中国精神</span><span>核心价值观</span><span>道德品格</span><span>法治素养</span><span>背中背</span></div>
       <div class="subject-progress" data-progress="sixiu"></div>
       <div class="subject-actions">
         <a class="action-btn primary" href="sixiu-handbook.html"><span class="ab-left"><span class="ab-icon">📖</span><span>复习讲义 <span class="ab-sub">· 背中背考点 + 例题解答</span></span></span><span aria-hidden="true">→</span></a>
         <a class="action-btn ghost" href="sixiu-exam.html"><span class="ab-left"><span class="ab-icon">📝</span><span>综合测试卷 <span class="ab-sub">· 100 分 · 单选/多选/简答/材料</span></span></span><span aria-hidden="true">→</span></a>
-        <a class="action-btn practice-link" href="sixiu-practice.html"><span class="ab-left"><span class="ab-icon">🎯</span><span>刷题训练 <span class="ab-sub">· 40 题 · 背中背 22 考点 · 即刷即看解析</span></span></span><span aria-hidden="true">→</span></a>
+        <a class="action-btn practice-link" href="sixiu-practice.html"><span class="ab-left"><span class="ab-icon">🎯</span><span>刷题训练 <span class="ab-sub">· 93 题 · 背中背 22 考点 · 即刷即看解析</span></span></span><span aria-hidden="true">→</span></a>
+        <a class="action-btn papers-link" href="sixiu-papers.html">整卷练习 · 2 套</a>
       </div>
       <div class="pdf-links"><span>打印版 PDF：</span><a href="../sixiu-review/思想道德与法治复习讲义.pdf">复习讲义</a><a href="../sixiu-review/思想道德与法治综合测试卷（含答案）.pdf">综合测试卷</a></div>
     </section>
@@ -905,7 +910,7 @@ html[data-theme="dark"] body.hub .hub-logo .hub-logo-sub { color: #7d90aa; }
 
   /* 若浏览器允许同源共享本地存储，则展示最近的复习进度（http 访问时可用）；file:// 下可能各自独立，不影响使用 */
   var totals = { math: 152, chem: 78, history: 47, sixiu: 23 };
-  var practiceTotals = { math: 52, chem: 35, history: 40, sixiu: 40 };
+  var practiceTotals = { math: 52, chem: 35, history: 120, sixiu: 93 };
   document.querySelectorAll('.shortcut').forEach(button => button.onclick = () => {
     const target = document.getElementById(button.getAttribute('aria-controls'));
     target.tabIndex = -1;
