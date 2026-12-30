@@ -778,6 +778,9 @@ html[data-theme="dark"] body.hub .hub-logo .hub-logo-sub { color: #7d90aa; }
 .action-btn.papers-link{background:var(--card-soft);color:var(--card-deep);border-color:color-mix(in srgb,var(--card) 32%,transparent)}
 .action-btn.papers-link:hover{transform:translateY(-2px);border-color:var(--card)}
 html[data-theme="dark"] body.hub .action-btn.papers-link{color:var(--card);background:rgba(255,255,255,.05);border-color:color-mix(in srgb,var(--card) 38%,transparent)}
+.action-btn.formula-link{background:var(--card);color:#fff;border-color:var(--card);box-shadow:0 4px 12px color-mix(in srgb,var(--card) 22%,transparent)}
+.action-btn.formula-link:hover{transform:translateY(-2px);filter:brightness(1.05)}
+html[data-theme="dark"] body.hub .action-btn.formula-link{color:#07111f;background:var(--card);border-color:var(--card)}
 .subject-actions .action-btn{justify-content:center;padding:8px 2px;border-radius:10px;min-height:44px}
 .subject-actions .practice-link{border-style:solid}
 .subject-card,.hub-shortcuts{box-shadow:var(--shadow-sm);border:1px solid var(--border)}
@@ -831,14 +834,15 @@ html[data-theme="dark"] body.hub .action-btn.papers-link{color:var(--card);backg
       <div class="subject-icon" aria-hidden="true">∑</div>
       <div class="sub-en">Advanced Mathematics · Vol.1 + Vol.2</div>
       <h2 id="subject-math-title">高等数学（含下册拓展）</h2>
-      <div class="subject-metrics" aria-label="高数资料规模"><span>13 章 + DLC3 专题</span><span>176 例题</span><span>52 道刷题</span></div>
-      <p class="sub-desc">上册系统复习 + 下册六章拓展；新增 DLC3 二重积分的计算、第七章作业点评与 2026 高数 C 期末六大题。</p>
+      <div class="subject-metrics" aria-label="高数资料规模"><span>13 章 + DLC3 专题</span><span>176 例题</span><span>127 条公式</span><span>52 道刷题</span></div>
+      <p class="sub-desc">上册系统复习 + 下册六章拓展；新增 DLC3 专题与「公式手册」：127 条公式标明用途、变量含义与衍生/进阶公式。</p>
       <div class="subject-tags"><span>函数与极限</span><span>导数与微分</span><span>中值定理</span><span>不定积分</span><span>定积分</span><span>多元微分</span><span>二重积分</span><span>交换积分次序</span><span>下册拓展</span><span>级数与微分方程</span></div>
       <div class="subject-progress" data-progress="math"></div>
       <div class="subject-actions">
         <a class="action-btn primary" href="math-handbook.html"><span class="ab-left"><span class="ab-icon">📖</span><span>复习讲义 <span class="ab-sub">· 知识点 + 例题解答</span></span></span><span aria-hidden="true">→</span></a>
         <a class="action-btn ghost" href="math-exam.html"><span class="ab-left"><span class="ab-icon">📝</span><span>综合测试卷 <span class="ab-sub">· 100 分 · 自动判分 + 自评</span></span></span><span aria-hidden="true">→</span></a>
         <a class="action-btn practice-link" href="math-practice.html"><span class="ab-left"><span class="ab-icon">🎯</span><span>刷题训练 <span class="ab-sub">· 52 题 · 上册 + 下册 · 即刷即看解析</span></span></span><span aria-hidden="true">→</span></a>
+        <a class="action-btn formula-link" href="math-formulas.html">公式手册 · 127</a>
       </div>
       <div class="pdf-links"><span>打印版 PDF：</span><a href="../math-review/高等数学（上）复习讲义.pdf">复习讲义（含下册拓展）</a><a href="../math-review/高等数学（上）综合测试卷（含答案）.pdf">综合测试卷</a></div>
     </section>
@@ -847,14 +851,15 @@ html[data-theme="dark"] body.hub .action-btn.papers-link{color:var(--card);backg
       <div class="subject-icon" aria-hidden="true">⚗</div>
       <div class="sub-en">Inorganic &amp; Analytical Chemistry</div>
       <h2 id="subject-chem-title">无机及分析化学</h2>
-      <div class="subject-metrics" aria-label="化学资料规模"><span>7 章</span><span>78 例题</span><span>35 道刷题</span></div>
-      <p class="sub-desc">从分散体系、热力学与化学平衡，到酸碱、沉淀、配位和氧化还原，串联概念、公式与计算。</p>
+      <div class="subject-metrics" aria-label="化学资料规模"><span>7 章</span><span>78 例题</span><span>106 条公式</span><span>35 道刷题</span></div>
+      <p class="sub-desc">从分散体系、热力学与平衡到酸碱、沉淀、配位和电化学；新增「公式手册」：106 条公式注明用途、变量含义与适用条件。</p>
       <div class="subject-tags"><span>分散体系</span><span>化学热力学</span><span>速率与平衡</span><span>酸碱平衡</span><span>沉淀溶解平衡</span><span>配位化合物</span><span>氧化还原</span></div>
       <div class="subject-progress" data-progress="chem"></div>
       <div class="subject-actions">
         <a class="action-btn primary" href="chem-handbook.html"><span class="ab-left"><span class="ab-icon">📖</span><span>复习讲义 <span class="ab-sub">· 知识点 + 例题解答</span></span></span><span aria-hidden="true">→</span></a>
         <a class="action-btn ghost" href="chem-exam.html"><span class="ab-left"><span class="ab-icon">📝</span><span>综合测试卷 <span class="ab-sub">· 100 分 · 自动判分 + 自评</span></span></span><span aria-hidden="true">→</span></a>
         <a class="action-btn practice-link" href="chem-practice.html"><span class="ab-left"><span class="ab-icon">🎯</span><span>刷题训练 <span class="ab-sub">· 35 题 · 按章刷 · 即刷即看解析</span></span></span><span aria-hidden="true">→</span></a>
+        <a class="action-btn formula-link" href="chem-formulas.html">公式手册 · 106</a>
       </div>
       <div class="pdf-links"><span>打印版 PDF：</span><a href="../chem-review/无机及分析化学复习讲义.pdf">复习讲义</a><a href="../chem-review/无机及分析化学综合测试卷（含答案）.pdf">综合测试卷</a></div>
     </section>
