@@ -813,7 +813,7 @@ html[data-theme="dark"] body.hub .action-btn.papers-link{color:var(--card);backg
   <header class="hub-hero">
     <div class="eyebrow">STUDY HUB　/　期末复习</div>
     <h1 id="welcome">今天从哪一科开始？</h1>
-    <p id="overview" aria-live="polite">4 门课程 · 300 道例题 · 300 道练习</p>
+    <p id="overview" aria-live="polite">4 门课程 · 324 道例题 · 300 道练习</p>
     <a id="resume" hidden>继续阅读 →</a>
     <svg viewBox="0 0 360 180" aria-hidden="true"><circle cx="225" cy="85" r="72" fill="#92e1d6"/><circle cx="294" cy="26" r="12" fill="#ffda87"/><path fill="#4472bc" d="M0 128Q72 74 168 126T360 110V180H0Z"/><path fill="#234985" d="M0 158Q80 108 174 145T360 135V180H0Z"/><g fill="#f2faff"><path d="M184 128Q193 95 161 78Q138 67 132 35Q164 56 184 52Q207 52 217 78Q229 53 252 54Q272 57 300 40Q292 71 265 82Q231 94 229 132Z"/><path d="M99 35l4 10 10 4-10 4-4 10-4-10-10-4 10-4zM318 83l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/></g><path fill="#337eae" d="M0 168Q76 175 161 134T360 146V180H0Z"/></svg>
   </header>
@@ -831,9 +831,9 @@ html[data-theme="dark"] body.hub .action-btn.papers-link{color:var(--card);backg
       <div class="subject-icon" aria-hidden="true">∑</div>
       <div class="sub-en">Advanced Mathematics · Vol.1 + Vol.2</div>
       <h2 id="subject-math-title">高等数学（含下册拓展）</h2>
-      <div class="subject-metrics" aria-label="高数资料规模"><span>13 章</span><span>152 例题</span><span>52 道刷题</span></div>
-      <p class="sub-desc">上册系统复习 + 下册六章拓展，从函数极限、导数与积分，一直延伸到空间解析几何、级数和微分方程。</p>
-      <div class="subject-tags"><span>函数与极限</span><span>导数与微分</span><span>中值定理</span><span>不定积分</span><span>定积分</span><span>多元微分</span><span>二重积分</span><span>下册拓展</span><span>级数与微分方程</span></div>
+      <div class="subject-metrics" aria-label="高数资料规模"><span>13 章 + DLC3 专题</span><span>176 例题</span><span>52 道刷题</span></div>
+      <p class="sub-desc">上册系统复习 + 下册六章拓展；新增 DLC3 二重积分的计算、第七章作业点评与 2026 高数 C 期末六大题。</p>
+      <div class="subject-tags"><span>函数与极限</span><span>导数与微分</span><span>中值定理</span><span>不定积分</span><span>定积分</span><span>多元微分</span><span>二重积分</span><span>交换积分次序</span><span>下册拓展</span><span>级数与微分方程</span></div>
       <div class="subject-progress" data-progress="math"></div>
       <div class="subject-actions">
         <a class="action-btn primary" href="math-handbook.html"><span class="ab-left"><span class="ab-icon">📖</span><span>复习讲义 <span class="ab-sub">· 知识点 + 例题解答</span></span></span><span aria-hidden="true">→</span></a>
@@ -921,9 +921,10 @@ html[data-theme="dark"] body.hub .action-btn.papers-link{color:var(--card);backg
   });
 
   /* 若浏览器允许同源共享本地存储，则展示最近的复习进度（http 访问时可用）；file:// 下可能各自独立，不影响使用 */
-  var totals = { math: 152, chem: 78, history: 47, sixiu: 23 };
+  var totals = { math: 176, chem: 78, history: 47, sixiu: 23 };
   var practiceTotals = { math: 52, chem: 35, history: 120, sixiu: 93 };
   var practiceTotal = Object.values(practiceTotals).reduce(function (sum, total) { return sum + total; }, 0);
+  var exampleTotal = Object.values(totals).reduce(function (sum, total) { return sum + total; }, 0);
   document.querySelectorAll('.shortcut').forEach(button => button.onclick = () => {
     const target = document.getElementById(button.getAttribute('aria-controls'));
     target.tabIndex = -1;
@@ -974,7 +975,7 @@ html[data-theme="dark"] body.hub .action-btn.papers-link{color:var(--card);backg
     } catch (e) {}
     if (parts.length) { el.textContent = parts.join(' · '); el.style.display = 'inline-block'; }
   });
-  document.getElementById('overview').textContent = solved ? `已练 ${solved} / ${practiceTotal} 题　·　${missed} 道错题待巩固` : `4 门课程 · 300 道例题 · ${practiceTotal} 道练习`;
+  document.getElementById('overview').textContent = solved ? `已练 ${solved} / ${practiceTotal} 题　·　${missed} 道错题待巩固` : `4 门课程 · ${exampleTotal} 道例题 · ${practiceTotal} 道练习`;
   }
   refresh();
   window.addEventListener('pageshow', () => { refresh(); try { theme = localStorage.getItem(THEME_KEY) || theme; apply(theme); } catch {} });
